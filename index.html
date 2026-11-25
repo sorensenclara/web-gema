@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://geneos.coop.ar/assets/img/og/gema.jpg">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon/favicon.svg">  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/favicon/apple-touch-icon.png">
   <link rel="manifest" href="assets/icons/favicon/site.webmanifest">
@@ -32,7 +32,7 @@
 <link rel="preload" as="image" type="image/webp" href="assets/img/gema/gema-hero-1920.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" type="image/webp" href="assets/img/gema/gema-hero-900.webp" media="(max-width: 900px)" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/site.css?v=c19bf0b283">
 <link rel="stylesheet" href="assets/css/product.css">  <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@graph": [
@@ -92,7 +92,7 @@
    "name": "¿El pago es mensual y fijo?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "El pago es mensual: hasta diciembre de 2026 el abono es de $89.250 + IVA por mes e incluye actualizaciones y soporte técnico sin costo adicional."
+    "text": "Sí. El abono es mensual y depende del plan: GEMA Básico, $89.250 + IVA por mes, y GEMA Plus, $125.000 + IVA por mes. La implementación se paga una sola vez: $357.000 + IVA en Básico y $535.500 + IVA en Plus. Ambos planes incluyen actualizaciones y soporte técnico sin costo adicional."
    }
   },
   {
@@ -116,7 +116,7 @@
    "name": "¿Cuántos clientes y matafuegos puedo cargar?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "La carga de clientes es ilimitada y tenés acceso a todas las funciones de la plataforma desde el primer día."
+    "text": "La carga de clientes y matafuegos es ilimitada en los dos planes, desde el primer día."
    }
   },
   {
@@ -147,25 +147,65 @@
   "Control de vencimientos de matafuegos",
   "Historial de recargas y servicios",
   "Notificaciones por mail a clientes",
-  "Órdenes de trabajo para facturación",
+  "Órdenes de trabajo y presupuestos",
   "Obleas imprimibles",
-  "Presupuestos automáticos",
+  "Facturación electrónica ARCA",
+  "Stock, listas de precios y remitos",
+  "Compras, cobranzas y cuentas corrientes",
   "Personalización con la marca del taller"
  ],
- "offers": {
-  "@type": "Offer",
-  "name": "Plan mensual GEMA",
-  "price": 89250,
-  "priceCurrency": "ARS",
-  "url": "https://geneos.coop.ar/#planes",
-  "priceSpecification": {
-   "@type": "UnitPriceSpecification",
+ "offers": [
+  {
+   "@type": "Offer",
+   "name": "GEMA Básico",
+   "description": "Gestión diaria del taller de matafuegos",
    "price": 89250,
    "priceCurrency": "ARS",
-   "unitText": "mes",
-   "valueAddedTaxIncluded": false
+   "url": "https://geneos.coop.ar/#planes",
+   "priceSpecification": [
+    {
+     "@type": "UnitPriceSpecification",
+     "name": "Abono mensual",
+     "price": 89250,
+     "priceCurrency": "ARS",
+     "unitText": "mes",
+     "valueAddedTaxIncluded": false
+    },
+    {
+     "@type": "PriceSpecification",
+     "name": "Implementación (pago único)",
+     "price": 357000,
+     "priceCurrency": "ARS",
+     "valueAddedTaxIncluded": false
+    }
+   ]
+  },
+  {
+   "@type": "Offer",
+   "name": "GEMA Plus",
+   "description": "Gestión del taller, facturación y cobranzas",
+   "price": 125000,
+   "priceCurrency": "ARS",
+   "url": "https://geneos.coop.ar/#planes",
+   "priceSpecification": [
+    {
+     "@type": "UnitPriceSpecification",
+     "name": "Abono mensual",
+     "price": 125000,
+     "priceCurrency": "ARS",
+     "unitText": "mes",
+     "valueAddedTaxIncluded": false
+    },
+    {
+     "@type": "PriceSpecification",
+     "name": "Implementación (pago único)",
+     "price": 535500,
+     "priceCurrency": "ARS",
+     "valueAddedTaxIncluded": false
+    }
+   ]
   }
- }
+ ]
 }</script>
 </head>
 <body class="standalone pp-theme-gema page-gema page-product">
@@ -368,44 +408,86 @@
   </div>
 </section>
 
-<section class="pp-section pp-white" id="planes" aria-labelledby="planes-title">
+<section class="pp-section pp-white gp-plans" id="planes" aria-labelledby="planes-title">
   <div class="pp-container">
     <header class="pp-head">
-<p class="pp-eyebrow">Planes</p>      <h2 id="planes-title">Planes de GEMA</h2>
-<p>Un abono mensual con todas las funciones de la plataforma, actualizaciones y soporte técnico.</p>    </header>
-    <div class="pp-plans-grid pp-plans-1">
-      <article class="pp-plan" style="--pp-plan-color: #f36b21">
-        <header class="pp-plan-head">
-          <h3 class="pp-plan-name">Plan mensual</h3>
-<p class="pp-plan-sub">Plataforma online personalizada</p>        </header>
-        <div class="pp-plan-body">
-          <p class="pp-plan-label">Abono mensual</p>
-          <p class="pp-plan-price">$89.250</p>
-          <p class="pp-plan-tax">+ IVA por mes (*)</p>
-          <hr class="pp-plan-sep">
-          <p class="pp-plan-label">Implementación</p>
-          <p class="pp-plan-impl"><span class="pp-plan-impl-amount">$349.750</span> <span class="pp-plan-impl-tax">+ IVA</span></p>
-<p class="pp-plan-once">Por única vez</p><hr class="pp-plan-sep">          <ul class="pp-plan-feats"><li><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
-  <path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"/>
-  <path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"/>
+      <h2 id="planes-title">Planes de GEMA</h2>
+<p>Elegí el plan para tu taller de matafuegos.</p>    </header>
+    <div class="gp-grid gp-grid-2">
+      <article class="gp-plan gp-plan-basico" style="--gp-c: #1455a0; --gp-ink: #fff" aria-labelledby="planes-basico-name">
+        <header class="gp-plan-head">
+          <h3 class="gp-plan-name" id="planes-basico-name">GEMA Básico</h3>
+<p class="gp-plan-sub">Gestión diaria del taller de matafuegos</p>        </header>
+        <div class="gp-plan-prices">
+          <div class="gp-price">
+            <p class="gp-price-label">Abono mensual</p>
+            <p class="gp-price-amount">$89.250</p>
+            <p class="gp-price-tax">+ IVA por mes (*)</p>
+          </div>
+          <div class="gp-price gp-price-impl">
+            <p class="gp-price-label">Implementación</p>
+            <p class="gp-price-value"><span class="gp-price-amount">$357.000</span> <span class="gp-price-tax">+ IVA · pago único</span></p>
+          </div>
+        </div>
+        <div class="gp-plan-feats">
+<p class="gp-feats-title">Funciones incluidas</p><ul><li><span class="gp-check" aria-hidden="true"><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
 </svg>
-<span>Plataforma online personalizada</span></li><li><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
-  <path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"/>
-  <path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"/>
+</span><span>Clientes ilimitados y registro de matafuegos</span></li><li><span class="gp-check" aria-hidden="true"><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
 </svg>
-<span>Carga ILIMITADA de clientes</span></li><li><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
-  <path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"/>
-  <path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"/>
+</span><span>Órdenes de trabajo y presupuestos</span></li><li><span class="gp-check" aria-hidden="true"><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
 </svg>
-<span>Uso de todas las funciones</span></li></ul>
-          <a class="pp-btn pp-btn-accent pp-plan-cta" href="#demo">Solicitar demo <svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+</span><span>Vencimientos y avisos por email</span></li><li><span class="gp-check" aria-hidden="true"><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
+</svg>
+</span><span>Historial de servicios y obleas imprimibles</span></li></ul>        </div>
+        <div class="gp-plan-cta">
+          <a class="pp-btn pp-btn-accent gp-btn" href="#demo">Solicitar demo <svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
+</svg>
+</a>
+        </div>
+      </article>
+      <article class="gp-plan gp-plan-administracion" style="--gp-c: #f36b21; --gp-ink: #0f2f5c" aria-labelledby="planes-administracion-name">
+        <header class="gp-plan-head">
+          <h3 class="gp-plan-name" id="planes-administracion-name">GEMA Plus</h3>
+<p class="gp-plan-sub">Gestión del taller, facturación y cobranzas</p>        </header>
+        <div class="gp-plan-prices">
+          <div class="gp-price">
+            <p class="gp-price-label">Abono mensual</p>
+            <p class="gp-price-amount">$125.000</p>
+            <p class="gp-price-tax">+ IVA por mes (*)</p>
+          </div>
+          <div class="gp-price gp-price-impl">
+            <p class="gp-price-label">Implementación</p>
+            <p class="gp-price-value"><span class="gp-price-amount">$535.500</span> <span class="gp-price-tax">+ IVA · pago único</span></p>
+          </div>
+        </div>
+        <div class="gp-plan-feats">
+<p class="gp-feats-title">Todo lo de GEMA Básico, más</p><ul><li><span class="gp-check" aria-hidden="true"><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
+</svg>
+</span><span>Facturación electrónica ARCA desde las órdenes</span></li><li><span class="gp-check" aria-hidden="true"><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
+</svg>
+</span><span>Catálogo, listas de precios, stock y remitos</span></li><li><span class="gp-check" aria-hidden="true"><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
+</svg>
+</span><span>Compras, cobranzas y cuentas corrientes</span></li><li><span class="gp-check" aria-hidden="true"><svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
+</svg>
+</span><span>Informes de IVA y permisos de usuario</span></li></ul>        </div>
+        <div class="gp-plan-cta">
+          <a class="pp-btn pp-btn-accent gp-btn" href="#demo">Solicitar demo <svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
 </svg>
 </a>
         </div>
       </article>
     </div>
-<p class="pp-note">(*) Precio informado vigente hasta diciembre 2026.</p>  </div>
+<p class="gp-common"><strong>En ambos planes:</strong> plataforma con la marca del taller, copias de seguridad, actualizaciones y soporte técnico.</p><p class="pp-note">(*) Precio informado vigente hasta diciembre 2026.</p>  </div>
 </section>
 
 <section class="pp-cta" style="--pp-cta-img: url('../img/gema/gema-cta-1920.webp'); --pp-cta-img-sm: url('../img/gema/gema-cta-900.webp'); --pp-cta-pos: right center;">
@@ -417,10 +499,10 @@
       <div class="pp-cta-actions"><a class="pp-btn pp-btn-accent " href="#demo">Solicitar demo <svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
 </svg>
-</a><a class="pp-btn-ghost-light " href="https://wa.me/5492494521418?text=Hola%2C%20quiero%20solicitar%20una%20demo%20de%20GEMA" target="_blank" rel="noopener">Consultanos por WhatsApp <svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+</a><a class="pp-btn-ghost-light " href="https://wa.me/5492494521418?text=Hola%2C%20quiero%20solicitar%20una%20demo%20de%20GEMA" target="_blank" rel="noopener noreferrer">Consultanos por WhatsApp <svg class="icon bi" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
   <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232"/>
 </svg>
-</a></div>
+<span class="sr-only"> (se abre en una pestaña nueva)</span></a></div>
     </div>
   </div>
 </section>
@@ -522,7 +604,7 @@
       </details>
       <details name="faq">
         <summary>¿El pago es mensual y fijo?</summary>
-        <div class="pp-faq-answer"><p>El pago es mensual: hasta diciembre de 2026 el abono es de $89.250 + IVA por mes e incluye actualizaciones y soporte técnico sin costo adicional.</p></div>
+        <div class="pp-faq-answer"><p>Sí. El abono es mensual y depende del plan: GEMA Básico, $89.250 + IVA por mes, y GEMA Plus, $125.000 + IVA por mes. La implementación se paga una sola vez: $357.000 + IVA en Básico y $535.500 + IVA en Plus. Ambos planes incluyen actualizaciones y soporte técnico sin costo adicional.</p></div>
       </details>
       <details name="faq">
         <summary>¿Puedo personalizar la aplicación en función de mi marca?</summary>
@@ -534,7 +616,7 @@
       </details>
       <details name="faq">
         <summary>¿Cuántos clientes y matafuegos puedo cargar?</summary>
-        <div class="pp-faq-answer"><p>La carga de clientes es <strong>ilimitada</strong> y tenés acceso a todas las funciones de la plataforma desde el primer día.</p></div>
+        <div class="pp-faq-answer"><p>La carga de clientes y matafuegos es <strong>ilimitada</strong> en los dos planes, desde el primer día.</p></div>
       </details>
       <details name="faq">
         <summary>¿Puedo probar GEMA antes de contratarlo?</summary>
@@ -618,6 +700,6 @@
   <a class="wa-float" href="https://wa.me/5492494521418" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M9.5 9.5c0 2.8 2.2 5 5 5l1-1.2-1.6-1-1 .7a3.6 3.6 0 0 1-1.9-1.9l.7-1-1-1.6z"/></svg>
 </a>
   <script src="assets/js/main.js" defer></script>
-  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/site.js?v=d759ed8b53" defer></script>
 </body>
 </html>
