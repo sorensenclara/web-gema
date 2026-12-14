@@ -33,7 +33,30 @@
 <link rel="preload" as="image" type="image/webp" href="assets/img/gema/gema-hero-900.webp" media="(max-width: 900px)" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/site.css?v=0cbc8aa0bd">
-<link rel="stylesheet" href="assets/css/product.css">  <script type="application/ld+json">{
+<link rel="stylesheet" href="assets/css/product.css">
+  <link rel="stylesheet" href="assets/css/promo.css">
+  <!-- PROMO · configuración única de la campaña vigente.
+       Dentro de las fechas (inclusive, hora de Argentina) agrega la clase .promo-activa a <html>:
+       se muestran los elementos .promo-on y se ocultan los .promo-off (ver assets/css/promo.css).
+       Fuera de fecha, con activa:false o sin JavaScript, la página queda en su estado original.
+       Vista previa: ?promo=1 la muestra y ?promo=0 la oculta, sin importar la fecha. -->
+  <script>
+    window.GEMA_PROMO = {
+      id: "diciembre-2026",
+      activa: true,
+      inicio: "2026-12-01",
+      fin: "2026-12-31",
+      zona: "America/Argentina/Buenos_Aires"
+    };
+    (function (c) {
+      try {
+        var forzar = (location.search.match(/[?&]promo=([01])/) || [])[1];
+        var hoy = new Intl.DateTimeFormat("en-CA", { timeZone: c.zona, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+        var vigente = forzar ? forzar === "1" : (c.activa && hoy >= c.inicio && hoy <= c.fin);
+        if (vigente) document.documentElement.classList.add("promo-activa", "promo-" + c.id);
+      } catch (e) {}
+    })(window.GEMA_PROMO);
+  </script>  <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@graph": [
   {
@@ -210,6 +233,13 @@
 </head>
 <body class="standalone pp-theme-gema page-gema page-product">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <aside class="promo-bar promo-on" aria-label="Promoción de diciembre">
+    <div class="container promo-bar-inner">
+      <p class="promo-bar-msg"><svg class="promo-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 11 5 12 8c1-3 2.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span><span class="promo-bar-largo">Estas fiestas, te regalamos la implementación de GEMA. </span><span class="promo-bar-corto">Implementación de regalo: </span><strong>¡Ahorrá hasta $535.500 + IVA!</strong> Hasta el 31 de diciembre.</span>
+        <span class="promo-bar-sep" aria-hidden="true">|</span>
+        <a href="#planes">Ver planes →</a></p>
+    </div>
+  </aside>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="./" aria-current="page"><img src="assets/img/recursos/gema-logotipo.svg" alt="GEMA" width="340" height="95"></a>
@@ -411,8 +441,10 @@
 <section class="pp-section pp-white gp-plans" id="planes" aria-labelledby="planes-title">
   <div class="pp-container">
     <header class="pp-head">
+      <p class="promo-tag promo-on"><svg class="promo-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 11 5 12 8c1-3 2.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>Promo diciembre</p>
       <h2 id="planes-title">Planes de GEMA</h2>
-<p>Elegí el plan para tu taller de matafuegos.</p>    </header>
+<p class="promo-off">Elegí el plan para tu taller de matafuegos.</p>
+      <p class="promo-on">Contratá hasta el 31 de diciembre y pagá solo el abono mensual.</p>    </header>
     <div class="gp-grid gp-grid-2">
       <article class="gp-plan gp-plan-basico" style="--gp-c: #1455a0; --gp-ink: #fff" aria-labelledby="planes-basico-name">
         <header class="gp-plan-head">
@@ -424,9 +456,16 @@
             <p class="gp-price-amount">$89.250</p>
             <p class="gp-price-tax">+ IVA por mes (*)</p>
           </div>
-          <div class="gp-price gp-price-impl">
+          <div class="gp-price gp-price-impl promo-off">
             <p class="gp-price-label">Implementación</p>
             <p class="gp-price-value"><span class="gp-price-amount">$357.000</span> <span class="gp-price-tax">+ IVA · pago único</span></p>
+          </div>
+          <div class="gp-price gp-promo-impl promo-on">
+            <div>
+              <p class="gp-price-label">Implementación</p>
+              <p class="gp-promo-antes"><span class="promo-sr">Precio anterior: </span><del>$357.000 + IVA</del></p>
+            </div>
+            <p class="gp-promo-gratis"><span class="promo-sr">Ahora: </span>Gratis</p>
           </div>
         </div>
         <div class="gp-plan-feats">
@@ -460,9 +499,16 @@
             <p class="gp-price-amount">$125.000</p>
             <p class="gp-price-tax">+ IVA por mes (*)</p>
           </div>
-          <div class="gp-price gp-price-impl">
+          <div class="gp-price gp-price-impl promo-off">
             <p class="gp-price-label">Implementación</p>
             <p class="gp-price-value"><span class="gp-price-amount">$535.500</span> <span class="gp-price-tax">+ IVA · pago único</span></p>
+          </div>
+          <div class="gp-price gp-promo-impl promo-on">
+            <div>
+              <p class="gp-price-label">Implementación</p>
+              <p class="gp-promo-antes"><span class="promo-sr">Precio anterior: </span><del>$535.500 + IVA</del></p>
+            </div>
+            <p class="gp-promo-gratis"><span class="promo-sr">Ahora: </span>Gratis</p>
           </div>
         </div>
         <div class="gp-plan-feats">
@@ -604,7 +650,7 @@
       </details>
       <details name="faq">
         <summary>¿El pago es mensual y fijo?</summary>
-        <div class="pp-faq-answer"><p>Sí. El abono es mensual y depende del plan: GEMA Básico, $89.250 + IVA por mes, y GEMA Plus, $125.000 + IVA por mes. La implementación se paga una sola vez: $357.000 + IVA en Básico y $535.500 + IVA en Plus. Ambos planes incluyen actualizaciones y soporte técnico sin costo adicional.</p></div>
+        <div class="pp-faq-answer"><p>Sí. El abono es mensual y depende del plan: GEMA Básico, $89.250 + IVA por mes, y GEMA Plus, $125.000 + IVA por mes. <span class="promo-off">La implementación se paga una sola vez: $357.000 + IVA en Básico y $535.500 + IVA en Plus.</span><span class="promo-on">Si contratás hasta el 31 de diciembre, la implementación es gratis en los dos planes (en lugar de $357.000 + IVA en Básico y $535.500 + IVA en Plus).</span> Ambos planes incluyen actualizaciones y soporte técnico sin costo adicional.</p></div>
       </details>
       <details name="faq">
         <summary>¿Puedo personalizar la aplicación en función de mi marca?</summary>
@@ -698,7 +744,7 @@
     </div>
   </footer>
   <a class="wa-float" href="https://wa.me/5492494521418" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M9.5 9.5c0 2.8 2.2 5 5 5l1-1.2-1.6-1-1 .7a3.6 3.6 0 0 1-1.9-1.9l.7-1-1-1.6z"/></svg>
-</a>
+<svg class="promo-gorro promo-on" aria-hidden="true" focusable="false" viewBox="0 0 40 34" width="36" height="31"><path d="M5 26C6 15 14 6 26 4.5c4.5-.6 8.2 1.8 9.3 6.2l-3 1.2c-1-2.3-3-3.3-5-2.6-3.2 1.2-.6 8.3 2.4 16.7z" fill="#d62f2f"/><path d="M26 4.5c4.5-.6 8.2 1.8 9.3 6.2l-1.6.6C32.4 8 29.6 6.4 26 7z" fill="#b51f24"/><rect x="2.5" y="23.5" width="30" height="8" rx="4" fill="#fff"/><circle cx="35.2" cy="12" r="4" fill="#fff"/></svg></a>
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/site.js?v=d759ed8b53" defer></script>
 </body>
