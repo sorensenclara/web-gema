@@ -1,0 +1,14 @@
+{% extends "bienvenida/correo/base.html" %}
+{% block preheader %}Tu enlace personal para configurar tu taller en {{ nombre_producto }}. Vale {{ minutos }} minutos.{% endblock %}
+{% block contenido %}
+<h1 class="h1" style="margin:8px 0 14px;font-size:26px;line-height:1.25;color:#0f2f5c;">¡Hola!</h1>
+<p style="margin:0 0 12px;">Ya podés comenzar o continuar con la configuración inicial de tu taller en {{ nombre_producto }}.</p>
+<p style="margin:0 0 4px;">Desde el siguiente botón podrás acceder al formulario de bienvenida, completar tus datos y adjuntar la información que quieras importar.</p>
+{% include "bienvenida/correo/_boton.html" with url=url texto="Acceder a mi configuración" %}
+<p style="margin:0 0 12px;">Tu progreso se guardará automáticamente para que puedas retomarlo cuando quieras.</p>
+<p style="margin:0 0 18px;padding:12px 14px;background:#f3f4f6;border-radius:10px;color:#3d4556;font-size:14px;">Este enlace es personal, de un solo uso y tiene una vigencia de {{ minutos }} minutos.</p>
+<p style="margin:0 0 12px;font-size:14px;color:#545b6b;">Si no solicitaste este acceso, podés ignorar el mensaje.</p>
+<p style="margin:0 0 18px;font-size:14px;color:#545b6b;">¿Necesitás ayuda? <a href="{{ whatsapp_url }}" style="color:#1455a0;font-weight:700;">Contactanos por WhatsApp</a>.</p>
+<p style="margin:0;font-weight:700;color:#0f2f5c;">Equipo GENEOS</p>
+<p style="margin:18px 0 0;font-size:12px;color:#8a92a1;word-break:break-all;">Si el botón no funciona, copiá esta dirección en tu navegador:<br>{{ url }}</p>
+{% endblock %}

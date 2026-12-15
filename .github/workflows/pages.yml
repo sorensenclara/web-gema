@@ -1,5 +1,5 @@
 name: Publicar en GitHub Pages
-# Sitio estático: se publica la carpeta tal cual. Solo corre a mano (workflow_dispatch)
+# Sitio estático: se publica la carpeta tal cual, sin servidor/ (el programa de la bienvenida). Solo corre a mano (workflow_dispatch)
 # para que nada se publique hasta que se decida el lanzamiento.
 on:
   workflow_dispatch:
@@ -19,8 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # La carpeta servidor/ (programa de la bienvenida) nunca se publica como página
+      - run: rsync -a --exclude=.git --exclude=.github --exclude=servidor ./ _site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

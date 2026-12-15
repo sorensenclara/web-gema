@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bienvenida | GEMA</title>
+  <meta name="description" content="Configuración inicial de GEMA para nuevos clientes.">
+  <!-- Página privada de clientes: no se indexa. La dirección no se comparte con otros sitios. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&amp;display=swap">
+  <!-- Base visual del sitio (tipografía y reset) -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="assets/bienvenida.css?v=3">
+  <!-- Dirección de la API (servidor/ de esta misma web, mismo dominio). En la computadora la reemplaza el servidor de desarrollo. -->
+  <script src="assets/entorno.js?v=3"></script>
+</head>
+<body class="bv">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-volver" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M9.5 9.5c0 2.8 2.2 5 5 5l1-1.2-1.6-1-1 .7a3.6 3.6 0 0 1-1.9-1.9l.7-1-1-1.6z"/></symbol>
+      <symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17.2h.01"/></symbol>
+      <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-importar" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v7M9 15l3 3 3-3"/></symbol>
+      <symbol id="i-acompanamiento" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 2h-2"/></symbol>
+      <symbol id="i-empresa" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h1M14 10h1M9 14h1M14 14h1M10 21v-3h4v3"/></symbol>
+      <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/><path d="M13 10h4M13 14h3"/></symbol>
+      <symbol id="i-admin" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 11-5.7"/><path d="M18 14l3 1.2v2.6c0 1.8-1.3 3.2-3 3.7-1.7-.5-3-1.9-3-3.7v-2.6z"/></symbol>
+      <symbol id="i-subir" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 8a4.5 4.5 0 0 1 .5 9"/><path d="M12 12v9M8.5 15.5 12 12l3.5 3.5"/></symbol>
+      <symbol id="i-archivo" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+      <symbol id="i-planilla" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol>
+      <symbol id="i-imagen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+      <symbol id="i-basura" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+      <symbol id="i-reemplazar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></symbol>
+      <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+      <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></symbol>
+      <symbol id="i-usuarios" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2A6.5 6.5 0 0 1 21.5 20"/></symbol>
+      <symbol id="i-matafuego" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="13" rx="3"/><path d="M10 8V5h4v3"/><path d="M14 5h3l2 2"/><path d="M10 3h3"/><path d="M8 13h8"/></symbol>
+      <symbol id="i-etiqueta" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+      <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+      <symbol id="i-candado" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></symbol>
+      <symbol id="i-nube-ok" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1 .5 9z"/><path d="m9.5 13.5 2 2 3.5-3.5"/></symbol>
+      <symbol id="i-nube-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.6 8.6A6 6 0 0 0 6.4 9 5 5 0 0 0 7 19h11"/><path d="M11 6.1A6 6 0 0 1 18 9a4.5 4.5 0 0 1 2.9 7.6"/></symbol>
+      <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+      <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+      <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-salir" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-enlace-off" viewBox="0 0 24 24"><path d="M9 15l6-6"/><path d="M11 6l.5-.5a5 5 0 0 1 7 7l-.5.5M13 18l-.5.5a5 5 0 0 1-7-7l.5-.5"/><path d="M3 3l18 18"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="bv-header">
+    <div class="bv-contenedor bv-header-inner">
+      <span class="bv-marca"><img src="../assets/img/recursos/gema-logotipo.svg" alt="GEMA" width="340" height="95"></span>
+      <div class="bv-header-acciones">
+        <p class="bv-guardado" id="indicador-guardado" role="status" aria-live="polite" hidden></p>
+        <a class="bv-ayuda-link" id="enlace-ayuda" href="https://wa.me/5492494521418" target="_blank" rel="noopener">
+          <svg class="bv-ico" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+          <span><span class="bv-solo-desktop">¿Necesitás ayuda?</span><span class="bv-solo-mobile">Ayuda</span></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="bv-demo" id="aviso-demo" hidden>
+    <div class="bv-contenedor">
+      <strong>Demostración (solo en desarrollo).</strong> Es una solicitud de prueba, separada de las reales. Los correos quedan en el buzón de desarrollo.
+    </div>
+  </div>
+
+  <main id="contenido" tabindex="-1">
+
+    <!-- ===== Carga inicial ===== -->
+    <section class="bv-pantalla bv-centrada" id="p-cargando" data-pantalla aria-busy="true">
+      <div class="bv-spinner" aria-hidden="true"></div>
+      <p class="bv-muted">Cargando tu configuración…</p>
+    </section>
+
+    <!-- ===== Estados del enlace ===== -->
+    <section class="bv-pantalla bv-centrada" id="p-estado" data-pantalla hidden>
+      <div class="bv-tarjeta bv-tarjeta-estado">
+        <span class="bv-ico-grande" id="estado-icono"><svg class="bv-ico" aria-hidden="true"><use href="#i-enlace-off"/></svg></span>
+        <h1 id="estado-titulo"></h1>
+        <p id="estado-texto"></p>
+        <div class="bv-acciones-centro" id="estado-acciones"></div>
+      </div>
+    </section>
+
+    <!-- ===== Revisá tu correo ===== -->
+    <section class="bv-pantalla bv-centrada" id="p-correo" data-pantalla hidden>
+      <div class="bv-tarjeta bv-tarjeta-estado">
+        <span class="bv-ico-grande"><svg class="bv-ico" aria-hidden="true"><use href="#i-mail"/></svg></span>
+        <h1>¡Revisá tu correo!</h1>
+        <p>Te enviamos un enlace de acceso a:</p>
+        <p class="bv-email-destacado" id="correo-email"></p>
+        <p>Hacé clic en el botón que recibiste para comenzar o continuar con la configuración de tu taller.</p>
+        <p class="bv-nota bv-nota-centro"><svg class="bv-ico" aria-hidden="true"><use href="#i-reloj"/></svg><span>El enlace estará disponible durante <strong id="correo-minutos">30</strong> minutos.</span></p>
+        <div class="bv-acciones-centro">
+          <button class="bv-btn bv-btn-secundario" type="button" id="btn-reenviar-enlace" disabled><svg class="bv-ico" aria-hidden="true"><use href="#i-reemplazar"/></svg><span>Reenviar enlace</span></button>
+          <button class="bv-btn bv-btn-texto" type="button" id="btn-cambiar-email"><svg class="bv-ico" aria-hidden="true"><use href="#i-lapiz"/></svg><span>Cambiar correo electrónico</span></button>
+        </div>
+        <p class="bv-muted bv-chico" id="correo-espera" aria-live="polite"></p>
+        <p class="bv-error bv-error-bloque" id="correo-error" role="alert" hidden></p>
+        <p class="bv-muted bv-chico">Si no encontrás el correo, revisá tu carpeta de spam o correo no deseado.</p>
+      </div>
+    </section>
+
+    <!-- ===== Acceso desde el enlace del correo ===== -->
+    <section class="bv-pantalla bv-centrada" id="p-acceso" data-pantalla hidden>
+      <div class="bv-tarjeta bv-tarjeta-estado">
+        <span class="bv-ico-grande"><svg class="bv-ico" aria-hidden="true"><use href="#i-candado"/></svg></span>
+        <h1>Tu acceso está listo</h1>
+        <p>Tocá el botón para entrar de forma segura a la configuración de tu taller.</p>
+        <div class="bv-acciones-centro">
+          <button class="bv-btn bv-btn-primario bv-btn-grande" type="button" id="btn-acceder"><span>Acceder a mi configuración</span><svg class="bv-ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Sesión vencida ===== -->
+    <section class="bv-pantalla bv-centrada" id="p-sesion" data-pantalla hidden>
+      <div class="bv-tarjeta bv-tarjeta-estado">
+        <span class="bv-ico-grande"><svg class="bv-ico" aria-hidden="true"><use href="#i-reloj"/></svg></span>
+        <h1>Tu sesión venció</h1>
+        <p>Por seguridad, volvé a identificarte con tu correo. Lo que ya guardamos se conserva.</p>
+        <p class="bv-aviso" id="sesion-pendientes" hidden><svg class="bv-ico" aria-hidden="true"><use href="#i-alerta"/></svg><span>Los últimos cambios no llegaron a guardarse. Cuando vuelvas a entrar, revisá esos datos.</span></p>
+        <form class="bv-form-acceso" data-form-acceso novalidate>
+          <label for="email-sesion" class="bv-sr">Correo electrónico</label>
+          <input class="bv-input" id="email-sesion" type="email" autocomplete="email" placeholder="nombre@empresa.com.ar" required aria-describedby="email-sesion-error">
+          <p class="bv-error" id="email-sesion-error" hidden></p>
+          <button class="bv-btn bv-btn-primario bv-btn-ancho" type="submit"><span>Enviarme enlace de acceso</span><svg class="bv-ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== Recuperación de progreso ===== -->
+    <section class="bv-pantalla bv-centrada" id="p-recuperacion" data-pantalla hidden>
+      <div class="bv-tarjeta bv-recuperacion">
+        <h1>¡Qué bueno tenerte de vuelta!</h1>
+        <p class="bv-muted">Guardamos tu información para que puedas continuar donde la dejaste.</p>
+        <p class="bv-nota" id="rec-reabierta" hidden><svg class="bv-ico" aria-hidden="true"><use href="#i-info"/></svg><span>Reabrimos tu solicitud para que puedas revisar o completar la información. Cuando termines, volvé a enviarla.</span></p>
+        <div class="bv-rec-empresa">
+          <strong id="rec-empresa" hidden></strong>
+          <span class="bv-etiqueta-plan" data-plan>Plan Básico</span>
+        </div>
+        <div class="bv-rec-tabla" role="table" aria-label="Estado de la configuración">
+          <div class="bv-rec-fila bv-rec-cab" role="row"><span role="columnheader">Configuración</span><span role="columnheader">Estado</span></div>
+          <div id="rec-pasos" role="rowgroup"></div>
+        </div>
+        <p class="bv-rec-fecha"><svg class="bv-ico" aria-hidden="true"><use href="#i-reloj"/></svg><span id="rec-fecha"></span></p>
+        <div class="bv-acciones-centro">
+          <button class="bv-btn bv-btn-primario" type="button" id="btn-continuar-config"><span>Continuar configuración</span><svg class="bv-ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Bienvenida ===== -->
+    <section class="bv-pantalla bv-hero" id="p-bienvenida" data-pantalla hidden>
+      <div class="bv-contenedor bv-hero-grid">
+        <div class="bv-hero-texto">
+          <h1>¡Te damos la bienvenida a GEMA!</h1>
+          <p class="bv-hero-sub">Configuremos juntos tu taller.</p>
+          <p>Estamos felices de acompañarte en la digitalización de tu taller. Para comenzar, necesitamos conocer algunos datos de tu empresa y saber cómo preferís empezar a trabajar con GEMA.</p>
+          <ul class="bv-beneficios">
+            <li><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-lista"/></svg></span>Configuración inicial guiada.</li>
+            <li><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-importar"/></svg></span>Importación de datos opcional.</li>
+            <li><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-nube-ok"/></svg></span>Guardado automático de tu progreso.</li>
+          </ul>
+          <form class="bv-acceso" data-form-acceso id="form-acceso" novalidate>
+            <h2 id="acceso-titulo">Ingresá tu correo electrónico</h2>
+            <p class="bv-muted">Utilizaremos este correo para enviarte un enlace personal de acceso. Si ya comenzaste la configuración, podrás continuar donde la dejaste.</p>
+            <label for="email-acceso" class="bv-sr">Correo electrónico</label>
+            <div class="bv-acceso-fila">
+              <input class="bv-input" id="email-acceso" type="email" autocomplete="email" inputmode="email" placeholder="nombre@empresa.com.ar" required aria-describedby="email-acceso-ayuda email-acceso-error">
+              <button class="bv-btn bv-btn-primario" type="submit"><span>Enviarme enlace de acceso</span><svg class="bv-ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+            </div>
+            <p class="bv-error" id="email-acceso-error" hidden></p>
+            <p class="bv-ayuda-campo" id="email-acceso-ayuda"><svg class="bv-ico" aria-hidden="true"><use href="#i-candado"/></svg>No necesitás crear una contraseña.</p>
+          </form>
+        </div>
+        <figure class="bv-hero-imagen">
+          <picture>
+            <source media="(max-width: 900px)" srcset="../assets/img/gema/gema-hero-900.webp">
+            <img src="../assets/img/gema/gema-hero-1920.webp" alt="GEMA funcionando en computadora, tablet y celular en un taller de matafuegos" width="1920" height="1123">
+          </picture>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== Flujo de configuración ===== -->
+    <section class="bv-pantalla" id="p-flujo" data-pantalla hidden>
+      <div class="bv-contenedor bv-flujo">
+
+        <nav class="bv-stepper" aria-label="Pasos de la configuración">
+          <ol id="stepper">
+            <li><button type="button" data-ir-paso="1"><span class="bv-step-num" aria-hidden="true">1</span><span class="bv-step-texto">Datos de tu empresa</span></button></li>
+            <li><button type="button" data-ir-paso="2"><span class="bv-step-num" aria-hidden="true">2</span><span class="bv-step-texto">Carga inicial</span></button></li>
+            <li><button type="button" data-ir-paso="3"><span class="bv-step-num" aria-hidden="true">3</span><span class="bv-step-texto">Confirmación</span></button></li>
+          </ol>
+          <div class="bv-stepper-mobile" aria-hidden="true">
+            <span id="stepper-mobile-texto">Paso 1 de 3 · Datos de tu empresa</span>
+            <div class="bv-barra"><span id="stepper-mobile-barra"></span></div>
+          </div>
+        </nav>
+
+        <!-- ===== PASO 1 ===== -->
+        <form class="bv-paso" id="paso-1" data-paso="1" novalidate hidden>
+          <header class="bv-paso-cab">
+            <h1 tabindex="-1">Comencemos con tu empresa</h1>
+            <p>Necesitamos algunos datos para crear tu cuenta y configurar GEMA según las necesidades de tu taller.</p>
+            <p class="bv-chico bv-muted"><span class="bv-req" aria-hidden="true">*</span> Campo obligatorio</p>
+          </header>
+
+          <fieldset class="bv-bloque" id="bloque-empresa">
+            <legend class="bv-bloque-cab"><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-empresa"/></svg></span><span>Información general</span></legend>
+            <div class="bv-grid-2">
+              <div class="bv-campo">
+                <label for="empresa-nombre">Nombre de la empresa / Razón social <span class="bv-req" aria-hidden="true">*</span></label>
+                <input class="bv-input" id="empresa-nombre" data-campo="empresa.nombre" type="text" autocomplete="organization" maxlength="150" required aria-describedby="empresa-nombre-error">
+                <p class="bv-error" id="empresa-nombre-error" hidden></p>
+              </div>
+              <div class="bv-campo">
+                <label for="empresa-habilitacion">Número de recargador / Habilitación <span class="bv-req" aria-hidden="true">*</span></label>
+                <input class="bv-input" id="empresa-habilitacion" data-campo="empresa.habilitacion" type="text" maxlength="60" required aria-describedby="empresa-habilitacion-error">
+                <p class="bv-error" id="empresa-habilitacion-error" hidden></p>
+              </div>
+            </div>
+            <div class="bv-campo">
+              <span class="bv-label" id="logo-label">Logo de la empresa <span class="bv-opcional">Opcional</span></span>
+              <div class="bv-carga" data-carga="logo" data-tipo="logo" aria-labelledby="logo-label"></div>
+              <p class="bv-ayuda-campo" data-ayuda-carga="logo">Subí el logo de tu empresa en buena calidad. Preferentemente en formato PNG con fondo transparente o JPG.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="bv-bloque" id="bloque-numeracion">
+            <legend class="bv-bloque-cab"><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-ticket"/></svg></span><span>Numeración de obleas y tarjetas</span></legend>
+            <p class="bv-bloque-intro">Indicá la numeración que utilizás actualmente para la emisión de tarjetas vehiculares y domiciliarias.</p>
+            <div class="bv-numeracion" id="numeracion" role="group" aria-label="Numeración por tipo de tarjeta"></div>
+            <p class="bv-chico"><a href="#" data-whatsapp="numeracion" class="bv-link-icono"><svg class="bv-ico" aria-hidden="true"><use href="#i-ayuda"/></svg>¿Tenés dudas sobre la numeración? Contactanos.</a></p>
+          </fieldset>
+
+          <fieldset class="bv-bloque" id="bloque-admin">
+            <legend class="bv-bloque-cab"><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-admin"/></svg></span><span>Administrador principal</span></legend>
+            <p class="bv-bloque-intro">Esta persona podrá administrar y configurar el sistema de tu empresa.</p>
+            <div class="bv-grid-2">
+              <div class="bv-campo">
+                <label for="admin-usuario">Nombre de usuario deseado <span class="bv-req" aria-hidden="true">*</span></label>
+                <input class="bv-input" id="admin-usuario" data-campo="admin.usuario" type="text" placeholder="admin.tunombre" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required aria-describedby="admin-usuario-ayuda admin-usuario-error">
+                <p class="bv-ayuda-campo" id="admin-usuario-ayuda">Letras minúsculas, números, punto o guion. Sin espacios.</p>
+                <p class="bv-error" id="admin-usuario-error" hidden></p>
+              </div>
+              <div class="bv-campo">
+                <label for="admin-email">Correo electrónico principal <span class="bv-req" aria-hidden="true">*</span></label>
+                <input class="bv-input" id="admin-email" data-campo="admin.email" type="email" placeholder="nombre@empresa.com.ar" autocomplete="email" maxlength="254" required aria-describedby="admin-email-ayuda admin-email-error">
+                <p class="bv-ayuda-campo" id="admin-email-ayuda">Ahí le enviaremos el acceso a GEMA. <span id="admin-email-sugerido" hidden>Usamos el correo con el que ingresaste: cambialo si el administrador será otra persona.</span></p>
+                <p class="bv-error" id="admin-email-error" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="bv-acciones-paso">
+            <button class="bv-btn bv-btn-texto" type="button" data-accion="guardar-salir"><svg class="bv-ico" aria-hidden="true"><use href="#i-salir"/></svg><span>Guardar y salir</span></button>
+            <button class="bv-btn bv-btn-primario" type="submit" data-continuar><span>Continuar</span><svg class="bv-ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+          </div>
+        </form>
+
+        <!-- ===== PASO 2 ===== -->
+        <form class="bv-paso" id="paso-2" data-paso="2" novalidate hidden>
+          <header class="bv-paso-cab">
+            <p class="bv-pill-opcional">Paso opcional</p>
+            <h1 tabindex="-1">¿Cómo querés empezar?</h1>
+            <p>Podés comenzar con GEMA desde cero o aprovechar la información que ya tenés registrada. Elegí la opción que mejor se adapte a tu taller.</p>
+          </header>
+
+          <div class="bv-opciones" role="radiogroup" aria-labelledby="modo-titulo" id="grupo-modo">
+            <span id="modo-titulo" class="bv-sr">Forma de comenzar</span>
+            <label class="bv-opcion">
+              <input type="radio" name="modo" value="cero" data-campo="inicio.modo">
+              <span class="bv-opcion-check" aria-hidden="true"><svg class="bv-ico"><use href="#i-check"/></svg></span>
+              <span class="bv-ico-caja bv-ico-caja-grande"><svg class="bv-ico" aria-hidden="true"><use href="#i-inicio"/></svg></span>
+              <span class="bv-opcion-titulo">Empezar desde cero</span>
+              <span class="bv-opcion-texto">Voy a cargar mis clientes, matafuegos y productos a medida que utilice GEMA.</span>
+              <span class="bv-opcion-destacado"><svg class="bv-ico" aria-hidden="true"><use href="#i-check"/></svg>No necesitás preparar archivos.</span>
+            </label>
+            <label class="bv-opcion">
+              <input type="radio" name="modo" value="importar" data-campo="inicio.modo">
+              <span class="bv-opcion-check" aria-hidden="true"><svg class="bv-ico"><use href="#i-check"/></svg></span>
+              <span class="bv-ico-caja bv-ico-caja-grande"><svg class="bv-ico" aria-hidden="true"><use href="#i-importar"/></svg></span>
+              <span class="bv-opcion-titulo">Importar mis datos</span>
+              <span class="bv-opcion-texto">Quiero incorporar a GEMA la información que ya tengo registrada.</span>
+              <span class="bv-opcion-destacado"><svg class="bv-ico" aria-hidden="true"><use href="#i-check"/></svg>Te proporcionamos las planillas modelo.</span>
+            </label>
+          </div>
+          <p class="bv-error" id="modo-error" hidden></p>
+          <p class="bv-nota"><svg class="bv-ico" aria-hidden="true"><use href="#i-info"/></svg><span>Podés completar o agregar información más adelante.</span></p>
+
+          <div class="bv-desplegable" id="seccion-importar" hidden>
+            <div class="bv-sub-cab">
+              <h2>¿Qué información querés importar?</h2>
+              <p>Seleccioná únicamente la información que quieras incorporar. Descargá nuestras planillas modelo, completalas y volvé a subirlas en el apartado correspondiente.</p>
+            </div>
+            <p class="bv-aviso"><svg class="bv-ico" aria-hidden="true"><use href="#i-alerta"/></svg><span><strong>Importante:</strong> respetá los nombres, el orden y la estructura de las columnas de las planillas modelo para que podamos importar correctamente tu información.</span></p>
+            <div class="bv-acordeones" id="importaciones"></div>
+          </div>
+
+          <div class="bv-bloque bv-bloque-usuarios" id="seccion-usuarios">
+            <div class="bv-bloque-cab bv-bloque-cab-h2"><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-usuarios"/></svg></span><h2>¿Querés agregar más usuarios?</h2></div>
+            <p class="bv-bloque-intro">Además del administrador principal, podés solicitar accesos para las personas que trabajan en tu empresa o para tus clientes.</p>
+            <div class="bv-radios bv-radios-linea" role="radiogroup" aria-label="Usuarios adicionales">
+              <label class="bv-radio"><input type="radio" name="usuarios-quiere" value="no" data-campo="usuarios.quiere"><span>Utilizar únicamente la cuenta principal.</span></label>
+              <label class="bv-radio"><input type="radio" name="usuarios-quiere" value="si" data-campo="usuarios.quiere"><span>Agregar más usuarios.</span></label>
+            </div>
+            <p class="bv-error" id="usuarios-error" hidden></p>
+            <div class="bv-desplegable" id="usuarios-panel" hidden>
+              <ul class="bv-usuarios" id="lista-usuarios"></ul>
+              <div id="editor-usuario-lugar"></div>
+              <button class="bv-btn bv-btn-secundario" type="button" id="btn-agregar-usuario"><svg class="bv-ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Agregar usuario</span></button>
+              <div class="bv-planilla-usuarios" id="planilla-usuarios">
+                <p class="bv-planilla-usuarios-tit" id="planilla-usuarios-l">¿Tenés muchos usuarios para cargar?</p>
+                <p class="bv-chico bv-muted">Descargá la planilla modelo, completala y adjuntala acá en lugar de cargarlos uno por uno. Es opcional.</p>
+                <div class="bv-acordeon-acciones" id="planilla-usuarios-descarga"></div>
+                <div class="bv-carga" data-carga="planilla_usuarios" data-tipo="planilla" aria-labelledby="planilla-usuarios-l"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bv-acciones-paso">
+            <button class="bv-btn bv-btn-texto" type="button" data-accion="volver"><svg class="bv-ico" aria-hidden="true"><use href="#i-volver"/></svg><span>Volver</span></button>
+            <span class="bv-acciones-der">
+              <button class="bv-btn bv-btn-texto" type="button" data-accion="guardar-salir"><svg class="bv-ico" aria-hidden="true"><use href="#i-salir"/></svg><span>Guardar y salir</span></button>
+              <button class="bv-btn bv-btn-primario" type="submit" data-continuar><span>Continuar</span><svg class="bv-ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+            </span>
+          </div>
+        </form>
+
+        <!-- ===== PASO 3 ===== -->
+        <form class="bv-paso" id="paso-3" data-paso="3" novalidate hidden>
+          <header class="bv-paso-cab">
+            <h1 tabindex="-1">Revisá tus datos</h1>
+            <p>Verificá que la información sea correcta antes de enviarla a nuestro equipo.</p>
+          </header>
+          <div class="bv-resumen" id="resumen"></div>
+          <div class="bv-observaciones">
+            <button type="button" class="bv-link-icono bv-obs-toggle" id="btn-observaciones" aria-expanded="false" aria-controls="obs-panel"><svg class="bv-ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Agregar una observación <span class="bv-muted">(opcional)</span></span></button>
+            <div class="bv-campo bv-desplegable" id="obs-panel" hidden>
+              <label for="observaciones">Observaciones adicionales <span class="bv-opcional">Opcional</span></label>
+              <p class="bv-ayuda-campo bv-ayuda-arriba" id="observaciones-ayuda">¿Hay algo más que debamos tener en cuenta para configurar tu sistema?</p>
+              <textarea class="bv-input" id="observaciones" data-campo="observaciones" rows="3" maxlength="2000" placeholder="Escribí aquí tus comentarios..." aria-describedby="observaciones-ayuda"></textarea>
+            </div>
+          </div>
+          <p class="bv-error bv-error-bloque" id="envio-error" role="alert" hidden></p>
+          <div class="bv-acciones-paso">
+            <button class="bv-btn bv-btn-texto" type="button" data-accion="volver"><svg class="bv-ico" aria-hidden="true"><use href="#i-volver"/></svg><span>Volver</span></button>
+            <span class="bv-acciones-der">
+              <button class="bv-btn bv-btn-texto" type="button" data-accion="guardar-salir"><svg class="bv-ico" aria-hidden="true"><use href="#i-salir"/></svg><span>Guardar y salir</span></button>
+              <button class="bv-btn bv-btn-primario" type="submit" id="btn-enviar"><span class="bv-btn-label">Enviar información</span><svg class="bv-ico" aria-hidden="true"><use href="#i-check"/></svg></button>
+            </span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== Guardado y salida ===== -->
+    <section class="bv-pantalla bv-centrada" id="p-salida" data-pantalla hidden>
+      <div class="bv-tarjeta bv-tarjeta-estado">
+        <span class="bv-ico-grande bv-ico-ok"><svg class="bv-ico" aria-hidden="true"><use href="#i-nube-ok"/></svg></span>
+        <h1>¡Guardamos tu progreso!</h1>
+        <p>Podés continuar con la configuración de tu taller cuando quieras.</p>
+        <p>Solo tenés que volver a ingresar a la página de bienvenida con el mismo correo electrónico.</p>
+        <div class="bv-acciones-centro">
+          <a class="bv-btn bv-btn-secundario" href="./" id="btn-volver-inicio"><span>Volver al inicio</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Éxito ===== -->
+    <section class="bv-pantalla bv-centrada" id="p-exito" data-pantalla hidden>
+      <div class="bv-tarjeta bv-exito">
+        <div class="bv-exito-check" aria-hidden="true">
+          <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg>
+        </div>
+        <h1 tabindex="-1">¡Listo! Recibimos tu información.</h1>
+        <p>Gracias por confiar en GEMA.</p>
+        <p>Nuestro equipo revisará los datos que nos enviaste y comenzará a configurar tu sistema.</p>
+        <p class="bv-referencia">Referencia de tu solicitud: <strong id="exito-referencia"></strong></p>
+        <h2>¿Cómo seguimos?</h2>
+        <ol class="bv-timeline">
+          <li class="is-hecho"><span class="bv-tl-punto"><svg class="bv-ico" aria-hidden="true"><use href="#i-check"/></svg></span><span><strong>Información recibida</strong><small>Completado</small></span></li>
+          <li><span class="bv-tl-punto"></span><span><strong>Revisión de datos</strong><small>Pendiente</small></span></li>
+          <li><span class="bv-tl-punto"></span><span><strong>Configuración de tu sistema</strong><small>Pendiente</small></span></li>
+          <li><span class="bv-tl-punto"></span><span><strong>Entrega de accesos y puesta en marcha</strong><small>Pendiente</small></span></li>
+        </ol>
+        <p class="bv-nota"><svg class="bv-ico" aria-hidden="true"><use href="#i-mail"/></svg><span>Te enviamos una confirmación por correo. Te avisaremos cuando tu cuenta esté lista para comenzar a trabajar.</span></p>
+        <div class="bv-acciones-centro">
+          <a class="bv-btn bv-btn-primario" href="#" data-whatsapp target="_blank" rel="noopener"><svg class="bv-ico" aria-hidden="true"><use href="#i-whatsapp"/></svg><span>Contactar por WhatsApp</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bv-toast" id="toast" role="alert" hidden></div>
+
+  <footer class="bv-footer">
+    <div class="bv-contenedor bv-footer-inner">
+      <a href="https://geneos.coop.ar/" class="bv-footer-logo"><img src="../assets/img/marca/geneos-logo-blanco.svg" alt="GENEOS, cooperativa de software" width="160" height="51" loading="lazy"></a>
+      <p>GEMA es un producto de la Cooperativa GENEOS Ltda. · Software libre hecho en Tandil, Argentina</p>
+    </div>
+  </footer>
+
+  <template id="tpl-carga">
+    <div class="bv-carga-caja" data-estado="vacio">
+      <input type="file" class="bv-sr" tabindex="-1">
+      <div class="bv-carga-vacio" role="button" tabindex="0">
+        <span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-subir"/></svg></span>
+        <span><strong class="bv-carga-titulo">Arrastrá el archivo acá</strong> <span class="bv-carga-o">o <span class="bv-link">buscalo en tu dispositivo</span></span></span>
+        <small class="bv-carga-formatos"></small>
+      </div>
+      <div class="bv-carga-archivo">
+        <span class="bv-carga-preview"><svg class="bv-ico" aria-hidden="true"><use href="#i-archivo"/></svg></span>
+        <span class="bv-carga-info">
+          <strong class="bv-carga-nombre"></strong>
+          <small class="bv-carga-detalle"></small>
+          <span class="bv-carga-progreso" aria-hidden="true"><span></span></span>
+        </span>
+        <span class="bv-carga-botones">
+          <button type="button" class="bv-btn-icono" data-carga-accion="reintentar" title="Reintentar"><svg class="bv-ico" aria-hidden="true"><use href="#i-reemplazar"/></svg><span class="bv-sr">Reintentar</span></button>
+          <button type="button" class="bv-btn-icono" data-carga-accion="reemplazar" title="Reemplazar"><svg class="bv-ico" aria-hidden="true"><use href="#i-reemplazar"/></svg><span class="bv-sr">Reemplazar archivo</span></button>
+          <button type="button" class="bv-btn-icono bv-btn-icono-peligro" data-carga-accion="eliminar" title="Eliminar"><svg class="bv-ico" aria-hidden="true"><use href="#i-basura"/></svg><span class="bv-sr">Eliminar archivo</span></button>
+        </span>
+      </div>
+      <p class="bv-error" role="alert" hidden></p>
+    </div>
+  </template>
+
+  <script src="assets/producto-gema.js?v=3"></script>
+  <script src="assets/api.js?v=3"></script>
+  <script src="assets/app.js?v=3"></script>
+</body>
+</html>

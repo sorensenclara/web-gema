@@ -1,0 +1,10 @@
+{% autoescape off %}Nueva solicitud de implementación
+El cliente completó el formulario de configuración inicial de {{ nombre_producto }}.
+
+{% include "bienvenida/correo/resumen.txt" %}
+{% if url_zip %}
+Descargar todos los archivos (ZIP), válido {{ dias_descarga }} días:
+{{ url_zip }}
+{% endif %}
+Respondé este correo para escribirle directamente al cliente ({{ email_contacto }}).
+{% endautoescape %}

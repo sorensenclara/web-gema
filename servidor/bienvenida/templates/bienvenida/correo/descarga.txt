@@ -1,0 +1,12 @@
+{% autoescape off %}Enlace de descarga
+
+Pediste un enlace nuevo para descargar los archivos de la solicitud {{ referencia }}{% if empresa %} ({{ empresa|safe }}){% endif %}.
+
+Descargar todos los archivos ZIP:
+{{ url|safe }}
+
+El enlace es válido durante {{ dias }} días. Si no lo pediste, podés ignorar este mensaje.
+
+--
+{{ nombre_producto }} · Cooperativa GENEOS Ltda. · {{ contacto }}
+{% endautoescape %}

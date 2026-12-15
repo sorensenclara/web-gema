@@ -1,0 +1,14 @@
+{% extends "bienvenida/correo/base.html" %}
+{% block preheader %}Recibimos la información de {{ empresa }}. Referencia {{ referencia }}.{% endblock %}
+{% block contenido %}
+<h1 class="h1" style="margin:8px 0 14px;font-size:26px;line-height:1.25;color:#0f2f5c;">¡Gracias por completar la configuración inicial de {{ nombre_producto }}!</h1>
+<p style="margin:0 0 12px;">Recibimos correctamente la información de tu empresa.</p>
+{% if empresa %}<p style="margin:0 0 16px;padding:14px 16px;border:1px solid #e5e7eb;border-radius:12px;font-size:18px;font-weight:700;color:#0f2f5c;">{{ empresa }}</p>{% endif %}
+<p style="margin:0 0 12px;">Nuestro equipo revisará los datos y comenzará a preparar tu sistema.</p>
+<p style="margin:0 0 16px;">Nos comunicaremos con vos para continuar con la implementación y entregarte los accesos correspondientes.</p>
+<p style="margin:0 0 16px;">Referencia de tu solicitud: <strong style="color:#0f2f5c;">{{ referencia }}</strong></p>
+<p style="margin:0 0 4px;">Si necesitás agregar información o realizar alguna consulta, estamos para ayudarte.</p>
+{% include "bienvenida/correo/_boton.html" with url=whatsapp_url texto="Contactar por WhatsApp" %}
+<p style="margin:0 0 4px;">Gracias por confiar en nosotros.</p>
+<p style="margin:0;font-weight:700;color:#0f2f5c;">Equipo GENEOS</p>
+{% endblock %}

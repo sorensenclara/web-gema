@@ -1,0 +1,32 @@
+{% autoescape off %}Referencia: {{ referencia }}
+Fecha de envío: {{ fecha_envio }}
+Plan: {{ plan }}
+
+DATOS DE LA EMPRESA
+- Razón social: {{ empresa }}
+- Número de recargador: {{ habilitacion }}
+- Correo de contacto: {{ email_contacto }}
+- Logo: {{ logo }}
+
+NUMERACIÓN DE OBLEAS Y TARJETAS
+{% for n in numeracion %}- {{ n.tipo }}: prefijo {{ n.prefijo }} · inicio {{ n.inicio }} · fin {{ n.fin }} · actual {{ n.actual }}
+{% endfor %}
+ADMINISTRADOR PRINCIPAL
+- Nombre de usuario: {{ admin_usuario }}
+- Correo electrónico: {{ admin_email }}
+
+CARGA INICIAL
+- Modalidad: {{ modalidad }}
+{% for c in carga %}- {{ c.titulo }}: {{ c.estado }}
+{% endfor %}- Usuarios adicionales: {{ usuarios_resumen }}
+{% if usuarios %}
+USUARIOS ADICIONALES
+{% for u in usuarios %}- {{ u.nombre }} ({{ u.tipo }}) · usuario {{ u.usuario }} · {{ u.email }} · rol: {{ u.rol }} · administrador: {{ u.admin }}{% if u.tipo == "Externo" %} · código de cliente: {{ u.cliente }}{% endif %}
+{% endfor %}{% endif %}
+ARCHIVOS RECIBIDOS
+{% for a in archivos %}- {{ a }}
+{% empty %}- Sin archivos
+{% endfor %}
+OBSERVACIONES DEL CLIENTE
+{{ observaciones|default:"Sin observaciones." }}
+{% endautoescape %}

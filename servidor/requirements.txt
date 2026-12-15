@@ -1,0 +1,5 @@
+django>=5.2,<6.1
+pillow>=10
+# En el servidor (los instala Infraestructura):
+# gunicorn>=23
+# psycopg[binary]>=3.2   (solo si se usa PostgreSQL)

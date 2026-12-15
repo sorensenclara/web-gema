@@ -14,7 +14,23 @@ o con un servidor local.
 - `assets/js/`: `main.js` (menú móvil, marquesina de logos), `product.js` (formulario de demo por WhatsApp y preguntas frecuentes) y `site.js` (cierra el menú móvil al elegir una opción).
 - `assets/img/`, `assets/descargas/`: solo las imágenes y archivos que usa la página.
 - `404.html`, `robots.txt`.
-- `.github/workflows/pages.yml`: publicación en GitHub Pages (se ejecuta a mano).
+- `.github/workflows/pages.yml`: publicación en GitHub Pages (se ejecuta a mano; no publica `servidor/`).
+- `bienvenida/` y `servidor/`: bienvenida de clientes nuevos (ver abajo).
+
+## Bienvenida de clientes nuevos (`/bienvenida/`)
+
+Página para que los clientes nuevos carguen los datos de su taller antes de la implementación. No aparece en el menú
+ni en el footer. Necesita el programa de la carpeta `servidor/` (guarda los datos, manda los correos y arma el ZIP),
+así que funciona completa solo cuando la web está en el servidor de GENEOS; en GitHub Pages muestra un aviso con WhatsApp.
+
+Para verla en la computadora:
+
+```bash
+cd ~/Documents/gema-web/servidor && ./iniciar.sh
+```
+
+y abrir <http://localhost:8000/bienvenida/> (vista previa de todas las pantallas: <http://localhost:8000/dev/bienvenida/preview/>).
+Funcionamiento: [servidor/LEEME.md](servidor/LEEME.md) · Instalación en el servidor: [servidor/PRODUCCION.md](servidor/PRODUCCION.md).
 
 ## Cómo se genera
 
@@ -33,7 +49,7 @@ Editar a mano los `index.html` funciona, pero la próxima exportación pisa esos
 python3 -m http.server 8000
 ```
 
-y abrir http://localhost:8000/
+y abrir http://localhost:8000/ (para la bienvenida, usar `servidor/iniciar.sh`: ver arriba).
 
 ## Editar
 

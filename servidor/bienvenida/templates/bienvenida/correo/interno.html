@@ -1,0 +1,59 @@
+{% extends "bienvenida/correo/base.html" %}
+{% block ancho %}680{% endblock %}{% block ancho2 %}680{% endblock %}
+{% block preheader %}{{ referencia }} · {{ empresa }} · {{ fecha_envio }}{% endblock %}
+{% block contenido %}
+{% if s.es_demo %}<p style="margin:0 0 12px;padding:8px 12px;background:#fdf3d7;border-radius:8px;color:#5a3d00;font-size:13px;"><strong>Demostración:</strong> esta solicitud se generó en el entorno de desarrollo.</p>{% endif %}
+<h1 class="h1" style="margin:6px 0 6px;font-size:26px;line-height:1.25;color:#0f2f5c;">Nueva solicitud de implementación</h1>
+<p style="margin:0 0 16px;color:#545b6b;">El cliente completó el formulario de configuración inicial de {{ nombre_producto }}.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f4f6;border-radius:12px;">
+  <tr><td style="padding:14px 18px;font-size:15px;line-height:1.7;">
+    <strong style="color:#0f2f5c;">Referencia:</strong> {{ referencia }}<br>
+    <strong style="color:#0f2f5c;">Fecha de envío:</strong> {{ fecha_envio }}<br>
+    <strong style="color:#0f2f5c;">Plan:</strong> {{ plan }}
+  </td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  {% include "bienvenida/correo/_seccion.html" with titulo="Datos de la empresa" %}
+  <tr><td>{% include "bienvenida/correo/_filas.html" with filas=filas_empresa %}</td></tr>
+  {% include "bienvenida/correo/_seccion.html" with titulo="Numeración de obleas y tarjetas" %}
+  <tr><td>
+    <table role="presentation" class="tabla-num" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:10px;border-collapse:separate;font-size:15px;">
+      <tr style="background:#f3f4f6;">{% for h in encabezados_num %}<th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">{{ h }}</th>{% endfor %}</tr>
+      {% for n in numeracion %}<tr>
+        <td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;font-weight:600;">{{ n.tipo }}</td>
+        <td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ n.prefijo }}</td>
+        <td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;font-family:Consolas,Menlo,monospace;">{{ n.inicio }}</td>
+        <td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;font-family:Consolas,Menlo,monospace;">{{ n.fin }}</td>
+        <td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;font-family:Consolas,Menlo,monospace;font-weight:700;">{{ n.actual }}</td>
+      </tr>{% endfor %}
+    </table>
+  </td></tr>
+  {% include "bienvenida/correo/_seccion.html" with titulo="Administrador principal" %}
+  <tr><td>{% include "bienvenida/correo/_filas.html" with filas=filas_admin %}</td></tr>
+  {% include "bienvenida/correo/_seccion.html" with titulo="Carga inicial" %}
+  <tr><td>{% include "bienvenida/correo/_filas.html" with filas=filas_carga %}</td></tr>
+  {% if usuarios %}
+  {% include "bienvenida/correo/_seccion.html" with titulo="Usuarios adicionales" %}
+  {% for u in usuarios %}<tr><td style="padding:0 0 10px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:10px;">
+      <tr><td style="padding:10px 14px;font-size:14px;line-height:1.65;">
+        <strong style="font-size:15px;color:#0f2f5c;">{{ u.nombre }}</strong> · {{ u.tipo }}<br>
+        Usuario: <strong>{{ u.usuario }}</strong> · Correo: {{ u.email }}<br>
+        Rol: {{ u.rol }} · ¿Administrador de la empresa?: {{ u.admin }}{% if u.tipo == "Externo" %}<br>Código de cliente: {{ u.cliente }}{% endif %}
+      </td></tr>
+    </table>
+  </td></tr>{% endfor %}
+  {% endif %}
+  {% include "bienvenida/correo/_seccion.html" with titulo="Archivos recibidos" %}
+  <tr><td>
+    {% if archivos %}
+      <ul style="margin:0 0 4px;padding-left:20px;font-size:15px;line-height:1.7;">{% for a in archivos %}<li>{{ a }}</li>{% endfor %}</ul>
+      {% if url_zip %}{% include "bienvenida/correo/_boton.html" with url=url_zip texto="Descargar todos los archivos ZIP" margen="14px 0 6px" %}
+      <p style="margin:0;font-size:13px;color:#545b6b;">El enlace de descarga vale {{ dias_descarga }} días. Si vence, desde la misma página podés pedir uno nuevo con tu correo de GENEOS.</p>{% endif %}
+    {% else %}<p style="margin:0;color:#545b6b;">El cliente no adjuntó archivos.</p>{% endif %}
+  </td></tr>
+  {% include "bienvenida/correo/_seccion.html" with titulo="Observaciones del cliente" %}
+  <tr><td><p style="margin:0;padding:12px 14px;background:#f3f4f6;border-radius:10px;white-space:pre-wrap;">{% if observaciones %}{{ observaciones }}{% else %}Sin observaciones.{% endif %}</p></td></tr>
+</table>
+<p style="margin:22px 0 0;font-size:13px;color:#545b6b;">Respondé este correo para escribirle directamente al cliente ({{ email_contacto }}).</p>
+{% endblock %}

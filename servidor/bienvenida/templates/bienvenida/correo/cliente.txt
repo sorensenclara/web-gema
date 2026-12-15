@@ -1,0 +1,22 @@
+{% autoescape off %}¡Gracias por completar la configuración inicial de {{ nombre_producto }}!
+
+Recibimos correctamente la información de tu empresa.
+{% if empresa %}
+{{ empresa|safe }}
+{% endif %}
+Nuestro equipo revisará los datos y comenzará a preparar tu sistema.
+
+Nos comunicaremos con vos para continuar con la implementación y entregarte los accesos correspondientes.
+
+Referencia de tu solicitud: {{ referencia }}
+
+Si necesitás agregar información o realizar alguna consulta, estamos para ayudarte.
+Contactar por WhatsApp: {{ whatsapp_url|safe }}
+
+Gracias por confiar en nosotros.
+
+Equipo GENEOS
+
+--
+{{ nombre_producto }} · Cooperativa GENEOS Ltda. · {{ contacto }}
+{% endautoescape %}

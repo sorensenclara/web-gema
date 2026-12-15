@@ -1,0 +1,22 @@
+{% autoescape off %}¡Hola!
+
+Ya podés comenzar o continuar con la configuración inicial de tu taller en {{ nombre_producto }}.
+
+Desde el siguiente enlace podrás acceder al formulario de bienvenida, completar tus datos y adjuntar la información que quieras importar:
+
+Acceder a mi configuración:
+{{ url|safe }}
+
+Tu progreso se guardará automáticamente para que puedas retomarlo cuando quieras.
+
+Este enlace es personal, de un solo uso y tiene una vigencia de {{ minutos }} minutos.
+
+Si no solicitaste este acceso, podés ignorar el mensaje.
+
+¿Necesitás ayuda? Contactanos por WhatsApp: {{ whatsapp_url|safe }}
+
+Equipo GENEOS
+
+--
+{{ nombre_producto }} · Cooperativa GENEOS Ltda. · {{ contacto }}
+{% endautoescape %}

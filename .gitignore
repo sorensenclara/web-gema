@@ -1,2 +1,8 @@
 .DS_Store
 *.tmp
+# Servidor de la bienvenida: entorno, configuración real y datos privados (nunca al repositorio)
+servidor/.venv/
+servidor/.env
+servidor/var/
+__pycache__/
+*.pyc
