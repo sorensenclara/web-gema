@@ -46,15 +46,63 @@ html.promo-activa .promo-off { display: none !important; }
   .promo-bar-btn { padding: 5px 14px; font-size: 14px; }
 }
 
-/* ---------- 2. Hero: imagen navideña + etiqueta promocional ---------- */
-/* El degradado naranja institucional lo sigue aplicando product.css (.pp-hero) sobre esta imagen */
+/* ---------- 2. Hero: imagen de fiestas + etiqueta promocional ---------- */
+/* La foto (1920 × 698) está compuesta para el hero: notebook, celular y matafuego a la derecha (la notebook empieza
+   en el 47 % del ancho) y el lado izquierdo libre para el texto. Se muestra siempre entera y sin zoom:
+   · Escritorio (≥ 1200 px): el hero toma la misma proporción que la foto, así «cover» no recorta ni amplía.
+   · Tablet (901–1199 px) y celular (≤ 900 px): el texto va arriba, sobre el naranja, y la foto completa debajo.
+   El degradado naranja es CSS; sobre la notebook se desvanece. No usar transform: scale() en el hero. */
 html.promo-activa .pp-hero {
-  --pp-hero-img: url('../img/gema/gema-hero-navidad-1920.webp') !important;
-  --pp-hero-img-sm: url('../img/gema/gema-hero-navidad-900.webp') !important;
+  --pp-hero-img: url('../img/gema/gema-hero-fiestas-1920.webp') !important;
+  --pp-hero-img-sm: url('../img/gema/gema-hero-fiestas-900.webp') !important;
+  --hero-ola: clamp(40px, 5.2vw, 84px);               /* alto de la ola de abajo (product.css, .pp-wave::after) */
+}
+@media (min-width: 1200px) {
+  html.promo-activa .pp-hero {
+    container-type: inline-size;
+    aspect-ratio: 1920 / 698;
+    display: grid; align-content: center;
+    padding-block: clamp(20px, 2vw, 40px) calc(clamp(20px, 2vw, 40px) + var(--hero-ola) * .6);
+    background:
+      linear-gradient(90deg,
+        rgba(var(--pp-deep-rgb), .93) 0%, rgba(var(--pp-deep-rgb), .86) 30%,
+        rgba(var(--pp-deep-rgb), .55) 43%, rgba(var(--pp-deep-rgb), .16) 52%, rgba(var(--pp-deep-rgb), 0) 62%),
+      var(--pp-hero-img) right center / cover no-repeat;
+  }
+  /* Columna de texto: termina antes de la notebook (47 % del ancho), alineada con el logo del encabezado */
+  html.promo-activa .pp-hero .pp-hero-solo {
+    grid-template-columns: minmax(0, calc(47cqw - max(20px, (100cqw - 1170px) / 2) - 36px));
+  }
+  html.promo-activa .pp-hero-copy { gap: 16px; }
+  html.promo-activa .pp-hero h1 { font-size: min(3rem, 7.4cqi); }
+  html.promo-activa .pp-hero-lead { font-size: 1.05rem; line-height: 1.55; }
+  html.promo-activa .pp-hero-actions { margin-top: 4px; }
+}
+/* Tablet y celular: texto arriba y foto completa abajo (sin recortes), con el degradado que une las dos partes */
+@media (max-width: 1199px) {
+  html.promo-activa .pp-hero {
+    --foto: calc(100vw * 698 / 1920);                 /* alto de la foto a todo el ancho */
+    padding-bottom: calc(var(--foto) + var(--hero-ola) * .2);
+    background:
+      linear-gradient(180deg,
+        rgb(var(--pp-deep-rgb)) calc(100% - var(--foto)), rgba(var(--pp-deep-rgb), .88) calc(100% - var(--foto) * .9),
+        rgba(var(--pp-deep-rgb), .4) calc(100% - var(--foto) * .74), rgba(var(--pp-deep-rgb), 0) calc(100% - var(--foto) * .56)),
+      var(--pp-hero-img) center bottom / 100% auto no-repeat,
+      rgb(var(--pp-deep-rgb));
+  }
 }
 @media (max-width: 900px) {
-  /* Celular: se encuadra el matafuego con el gorro, detrás del texto */
-  html.promo-activa .pp-hero { background-position: 0 0, 72% center; }
+  /* Celular: recorte de la misma foto con los tres elementos (900 × 558), entero */
+  html.promo-activa .pp-hero {
+    --foto: calc(100vw * 558 / 900);
+    padding-top: 44px;
+    background:
+      linear-gradient(180deg,
+        rgb(var(--pp-deep-rgb)) calc(100% - var(--foto)), rgba(var(--pp-deep-rgb), .85) calc(100% - var(--foto) * .9),
+        rgba(var(--pp-deep-rgb), .35) calc(100% - var(--foto) * .76), rgba(var(--pp-deep-rgb), 0) calc(100% - var(--foto) * .6)),
+      var(--pp-hero-img-sm) center bottom / 100% auto no-repeat,
+      rgb(var(--pp-deep-rgb));
+  }
 }
 .pp .promo-hero-tag { justify-self: start; display: inline-flex; align-items: center; gap: 9px; margin: -8px 0 0; padding: 8px 18px 8px 14px;
   border-radius: 999px; background: var(--promo-red); color: var(--promo-white); font-size: .95rem; line-height: 1.2;
@@ -71,8 +119,8 @@ html.promo-activa .pp-hero {
   .pp .promo-hero-tag { font-size: .74rem; letter-spacing: .04em; padding: 7px 13px 7px 10px; gap: 6px; }
   .promo-hero-tag .promo-ico { width: 15px; height: 15px; }
 }
-@media (max-width: 380px) {
-  /* Pantallas angostas: dos renglones dentro de la misma etiqueta */
+@media (max-width: 600px) {
+  /* Celular: dos renglones dentro de la misma etiqueta («Promo diciembre, enero y febrero» / «Implementación bonificada») */
   .pp .promo-hero-tag { display: grid; grid-template-columns: auto auto; justify-content: start; width: fit-content;
     column-gap: 7px; row-gap: 1px; border-radius: 16px; padding: 7px 14px 7px 11px; }
   .promo-hero-tag .promo-ico { grid-row: 1; grid-column: 1; }
@@ -81,25 +129,22 @@ html.promo-activa .pp-hero {
   .promo-hero-tag .promo-hero-sep { display: none; }
 }
 
-/* ---------- 3. Etiqueta «PROMO DICIEMBRE» sobre el título de Planes ---------- */
+/* ---------- 3. Etiqueta «PROMO DICIEMBRE, ENERO Y FEBRERO» sobre el título de Planes ---------- */
 .pp .pp-head .promo-tag { display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 9px 22px 9px 18px; border-radius: 999px;
   background: var(--promo-red); color: var(--promo-white); font-size: .95rem; font-weight: 700; letter-spacing: .14em;
   text-transform: uppercase; line-height: 1.2; box-shadow: 0 4px 14px rgba(215, 25, 32, .25); }
 .pp .pp-head .promo-tag .promo-ico { width: 19px; height: 19px; }
 
-/* ---------- 4. Bloque de implementación GRATIS en las tarjetas ---------- */
+/* ---------- 4. Bloque de implementación BONIFICADA en las tarjetas ---------- */
 .gp-plan-prices .gp-promo-impl { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px;
   margin: 2px 0 20px; padding: 18px 22px; border: 1px solid var(--promo-border); border-radius: 12px; background: var(--promo-background); }
 .gp-plan-prices .gp-price + .gp-promo-impl { padding-top: 18px; border-top: 1px solid var(--promo-border); }
 .gp-promo-impl .gp-price-label { color: var(--pp-heading); font-weight: 600; font-size: 1rem; }
 .gp-promo-antes { margin: 3px 0 0; color: #6b7280; font-size: 1.02rem; font-weight: 600; white-space: nowrap; }
 .gp-promo-antes del { text-decoration-line: line-through; text-decoration-thickness: 2px; text-decoration-color: #6b7280; }
-.gp-promo-gratis { margin: 0; color: var(--promo-red); font-size: clamp(1.9rem, 2.5vw, 2.25rem); font-weight: 800; letter-spacing: .03em;
+.gp-promo-gratis { margin: 0; color: var(--promo-red); font-size: clamp(1.45rem, 2vw, 1.8rem); font-weight: 800; letter-spacing: .03em;
   text-transform: uppercase; line-height: 1; }
 @media (max-width: 420px) {
   .gp-plan-prices .gp-promo-impl { padding: 14px 16px; }
 }
 
-/* ---------- 5. Gorro navideño sobre el botón flotante de WhatsApp ---------- */
-.wa-float .promo-gorro { position: absolute; top: -15px; right: -7px; width: 33px; height: auto; transform: rotate(18deg);
-  pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .3)); }
