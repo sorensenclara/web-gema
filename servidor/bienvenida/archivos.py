@@ -142,7 +142,8 @@ def armar_zip(solicitud, producto, resumen_txt):
     """ZIP en memoria con los archivos del cliente, con nombres claros y ordenados, más un resumen en texto."""
     buf = io.BytesIO()
     ref = solicitud.referencia
-    orden = [("logo", "Logo")] + [(f"importacion_{c}", z) for c, _t, z in producto["importaciones"]]
+    from .productos import importaciones
+    orden = [("logo", "Logo")] + [(f"importacion_{c}", z) for c, _t, z, _g in importaciones(producto, solicitud.plan)]
     if producto.get("planilla_usuarios"):
         orden.append(producto["planilla_usuarios"])
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:

@@ -72,6 +72,9 @@ server {
     location ^~ /servidor/ { return 404; }
     location ~ /\.            { return 404; }
 
+    # Enlaces fijos por plan: la misma página de bienvenida
+    location ~ ^/bienvenida/(basico|plus)/?$ { try_files /bienvenida/index.html =404; }
+
     location /api/bienvenida/       { proxy_pass http://127.0.0.1:8010; include proxy_params;
                                       proxy_set_header X-Forwarded-Proto $scheme; }
     location /bienvenida/descargas/ { proxy_pass http://127.0.0.1:8010; include proxy_params;
@@ -148,7 +151,8 @@ Además: renovación del certificado HTTPS y actualización periódica de depend
 ## 12. Pruebas después de publicar
 
 1. `https://gema.geneos.com.ar/servidor/manage.py`, `/servidor/.env`, `/.git/config` y `/dev/correos/` responden 404.
-2. `https://gema.geneos.com.ar/bienvenida/` muestra el ingreso de correo (no el aviso de «no disponible»).
+2. `https://gema.geneos.com.ar/bienvenida/basico/` y `/bienvenida/plus/` muestran el ingreso de correo con la etiqueta de su plan
+   (no el aviso de «no disponible»).
 3. Pedir un enlace con un correo propio: llega a la bandeja de entrada (no a spam), remitente «GEMA | GENEOS», logos visibles.
 4. Entrar, completar, subir un logo y una planilla, «Guardar y salir», volver a entrar desde el celular con otro enlace: todo recuperado.
 5. Enviar: info@geneos.com.ar recibe el relevamiento; el cliente, la confirmación. Responder el relevamiento le escribe al cliente.

@@ -19,7 +19,7 @@ o con un servidor local.
 
 ## Bienvenida de clientes nuevos (`/bienvenida/`)
 
-Página para que los clientes nuevos carguen los datos de su taller antes de la implementación. No aparece en el menú
+Página para que los clientes nuevos carguen los datos de su taller antes de la implementación. Un enlace por plan: `/bienvenida/basico/` y `/bienvenida/plus/`. No aparece en el menú
 ni en el footer. Necesita el programa de la carpeta `servidor/` (guarda los datos, manda los correos y arma el ZIP),
 así que funciona completa solo cuando la web está en el servidor de GENEOS; en GitHub Pages muestra un aviso con WhatsApp.
 
@@ -29,7 +29,7 @@ Para verla en la computadora:
 cd ~/Documents/gema-web/servidor && ./iniciar.sh
 ```
 
-y abrir <http://localhost:8000/bienvenida/> (vista previa de todas las pantallas: <http://localhost:8000/dev/bienvenida/preview/>).
+y abrir <http://localhost:8000/bienvenida/basico/> o <http://localhost:8000/bienvenida/plus/> (vista previa de todas las pantallas: <http://localhost:8000/dev/bienvenida/preview/>).
 Funcionamiento: [servidor/LEEME.md](servidor/LEEME.md) · Instalación en el servidor: [servidor/PRODUCCION.md](servidor/PRODUCCION.md).
 
 ## Cómo se genera

@@ -15,6 +15,8 @@
   var ESPERA_AUTOGUARDADO = 2500;      // ms de inactividad antes de guardar
   var REINTENTOS = [4000, 8000, 15000, 30000];
   var NOMBRES_PASO = { 1: "Datos de tu empresa", 2: "Carga inicial", 3: "Confirmación" };
+  // Plan del enlace fijo (/bienvenida/basico/ o /bienvenida/plus/). Con la solicitud creada, manda el plan del servidor.
+  var PLAN_URL = (location.pathname.match(/\/bienvenida\/(basico|plus)\/?$/) || [])[1] || null;
 
   var S = {
     token: null, api: null, solicitud: null,
@@ -27,8 +29,11 @@
     editando: null,      // id del usuario en edición ("nuevo" para uno nuevo)
     tocados: {},
     enviando: false,
-    email: null, tokenAcceso: null
+    email: null, tokenAcceso: null,
+    plan: PLAN_URL || P.planPorDefecto, planPedido: null
   };
+  function esPlus() { return S.plan === "plus"; }
+  function enPlan(i) { return !i.planes || i.planes.indexOf(S.plan) >= 0; }
 
   function datosVacios() {
     var num = {};
@@ -36,11 +41,14 @@
     var imp = {};
     P.importaciones.forEach(function (i) { imp[i.clave] = false; });
     return {
-      empresa: { nombre: "", habilitacion: "" },
+      empresa: { nombre: "", habilitacion: "", cuit: "", iva: "", iibb: "", domicilio_fiscal: "", inicio_actividades: "" },
       numeracion: num,
       admin: { usuario: "", email: "" },
+      arca: { pv: "", puntos: [] },                 // Plan Plus
       inicio: { modo: "" },
       importar: imp,
+      listas: { quiere: "", lista: [] },            // Plan Plus
+      almacenes: { lista: [] },                     // Plan Plus
       usuarios: { quiere: "", lista: [] },
       observaciones: "",
       progreso: { pasoMax: 1 }   // paso más avanzado al que llegó (define qué pasos se muestran completos)
@@ -117,6 +125,9 @@
     $("#enlace-ayuda").href = waLink();
     construirNumeracion();
     construirImportaciones();
+    $("#empresa-iva").insertAdjacentHTML("beforeend", P.condicionesIva.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join(""));
+    $("#btn-volver-inicio").href = location.pathname;
+    aplicarPlan();
     $$("[data-carga]").forEach(iniciarCarga);
     enlazarEventos();
 
@@ -139,7 +150,7 @@
         return;
       }
       mostrarPantalla("p-cargando", { sinFoco: true });
-      S.api.demo().then(cargarSesion, errorDeConexion(function () { location.hash = "demo"; location.reload(); }));
+      S.api.demo(S.plan).then(cargarSesion, errorDeConexion(function () { location.hash = "demo"; location.reload(); }));
       return;
     }
     cargarSesion();
@@ -153,13 +164,13 @@
 
   function cargarVista(nombre) {
     var sc = document.createElement("script");
-    sc.src = "demo/vistas.js?v=" + Date.now();
+    sc.src = "/bienvenida/demo/vistas.js?v=" + Date.now();
     sc.onload = function () {
       window.addEventListener("hashchange", function () { location.reload(); });
       window.BIENVENIDA_VISTAS.mostrar(nombre, {
         S: S, P: P, $: $, aplicarSesion: aplicarSesion, mostrarPantalla: mostrarPantalla, irPaso: irPaso, abrirAcordeon: abrirAcordeon,
         mostrarRecuperacion: mostrarRecuperacion, mostrarEnviada: mostrarEnviada, sesionVencida: sesionVencida, pedirEnlace: pedirEnlace,
-        acceder: acceder, indicador: indicador, pintarPaso2: pintarPaso2,
+        acceder: acceder, indicador: indicador, pintarPaso2: pintarPaso2, aplicarPlan: aplicarPlan,
         usarApi: function (api) { S.api = api; }
       });
     };
@@ -193,12 +204,12 @@
     S.solicitud = d;
     S.email = d.email;
     $("#aviso-demo").hidden = d.entorno !== "demo";
-    var plan = P.planes[d.plan] || P.planes[P.planPorDefecto];
-    $$("[data-plan]").forEach(function (el) { el.textContent = plan; });
+    if (P.planes[d.plan]) S.plan = d.plan;
     if (d.limites) { P.archivos.logo.maxMB = d.limites.logo; P.archivos.planilla.maxMB = d.limites.planilla; actualizarFormatos(); }
     var b = d.borrador || {};
     S.datos = fusionar(datosVacios(), b.datos || {});
-    if (!Array.isArray(S.datos.usuarios.lista)) S.datos.usuarios.lista = [];
+    ["usuarios", "listas", "almacenes"].forEach(function (k) { if (!Array.isArray(S.datos[k].lista)) S.datos[k].lista = []; });
+    if (!Array.isArray(S.datos.arca.puntos)) S.datos.arca.puntos = [];
     // El correo verificado se sugiere para el administrador; se puede cambiar si es otra persona
     if (!S.datos.admin.email && d.email) S.datos.admin.email = d.email;
     S.version = b.version || 0;
@@ -209,8 +220,22 @@
     if (d.planillas) { S.planillas = d.planillas; pintarPlanillas(); }
     S.cargas = {};
     S.g.sucio = false; S.g.error = null;
+    aplicarPlan();
     pintarCampos();
     pintarSugerenciaAdmin();
+  }
+
+  // Muestra solo lo del plan de la solicitud y avisa si se entró desde el enlace del otro plan (la solicitud no cambia)
+  function aplicarPlan() {
+    var nombre = P.planes[S.plan] || P.planes[P.planPorDefecto];
+    $$("[data-plan]").forEach(function (el) { el.textContent = nombre; });
+    $$("[data-solo-plan]").forEach(function (el) { el.hidden = el.getAttribute("data-solo-plan") !== S.plan; });
+    var pedido = S.planPedido || PLAN_URL;
+    var distinto = !!(S.solicitud && pedido && P.planes[pedido] && pedido !== S.plan);
+    var texto = "Tu solicitud corresponde al <strong>" + esc(nombre) + "</strong>. La seguimos con ese plan; si querés cambiarlo, " +
+      '<a href="' + esc(waLink("Hola, empecé la configuración de GEMA con el " + nombre + " y quiero pasarme al " + (P.planes[pedido] || "otro plan") + ".")) + '" target="_blank" rel="noopener">escribinos por WhatsApp</a>.';
+    ["#aviso-plan", "#rec-aviso-plan"].forEach(function (id) { $(id).hidden = !distinto; });
+    if (distinto) { $("#aviso-plan-texto").innerHTML = texto; $("#rec-aviso-plan-texto").innerHTML = texto; }
   }
 
   function pintarSugerenciaAdmin() {
@@ -233,7 +258,7 @@
   function pedirEnlace(email, boton, errorEl) {
     ocultarError(errorEl);
     ocupado(boton, true, "Enviando…");
-    return S.api.pedirAcceso(email).then(function (d) {
+    return S.api.pedirAcceso(email, S.plan).then(function (d) {
       ocupado(boton, false);
       S.email = d.email;
       $("#correo-email").textContent = d.email;
@@ -273,8 +298,9 @@
   function acceder() {
     var btn = $("#btn-acceder");
     ocupado(btn, true, "Ingresando…");
-    S.api.validarAcceso(S.tokenAcceso || "").then(function () {
+    S.api.validarAcceso(S.tokenAcceso || "").then(function (r) {
       S.tokenAcceso = null;
+      S.planPedido = r && r.plan_pedido || null;
       ocupado(btn, false);
       cargarSesion();
     }, function (err) {
@@ -384,11 +410,19 @@
       else el.value = v == null ? "" : v;
     });
     $$("[data-carga]").forEach(function (c) { pintarCarga(c.getAttribute("data-carga")); });
+    Object.keys(FILAS).forEach(pintarFilas);
+    pintarArca();
     pintarPaso2();
+  }
+
+  function pintarArca() {
+    $("#arca-si").hidden = S.datos.arca.pv !== "si";
+    $("#arca-no").hidden = S.datos.arca.pv !== "no";
   }
 
   function alCambiarCampo(e) {
     var el = e.target;
+    if (el.hasAttribute && el.hasAttribute("data-fila")) { alCambiarFila(el); return; }
     if (!el.hasAttribute || !el.hasAttribute("data-campo")) return;
     var ruta = el.getAttribute("data-campo");
     if (el.type === "radio") { if (!el.checked) return; escribirRuta(S.datos, ruta, el.value); }
@@ -404,10 +438,12 @@
     }
     else escribirRuta(S.datos, ruta, el.value);
     if (S.tocados[ruta]) validarCampo(ruta);
-    if (ruta.indexOf("inicio.") === 0 || ruta.indexOf("importar.") === 0 || ruta.indexOf("usuarios.") === 0) pintarPaso2();
+    if (ruta.indexOf("inicio.") === 0 || ruta.indexOf("importar.") === 0 || ruta.indexOf("usuarios.") === 0 || ruta.indexOf("listas.") === 0) pintarPaso2();
     if (ruta === "inicio.modo") ocultarError($("#modo-error"));
     if (ruta === "admin.email") pintarSugerenciaAdmin();
     if (ruta === "usuarios.quiere") { ocultarError($("#usuarios-error")); if (el.value === "si" && !S.datos.usuarios.lista.length && !S.editando) abrirEditor("nuevo"); }
+    if (ruta === "arca.pv") { ocultarError($("#arca-pv-error")); pintarArca(); if (el.value === "si" && !S.datos.arca.puntos.length) agregarFila("arca.puntos", true); }
+    if (ruta === "listas.quiere") { ocultarError($("#listas-error")); pintarPaso2(); if (el.value === "si" && !S.datos.listas.lista.length) agregarFila("listas.lista", true); }
     marcarCambio();
   }
 
@@ -429,11 +465,40 @@
     "admin.email": function (v) { v = v.trim(); return !v ? "Ingresá el correo electrónico principal." : !RE_EMAIL.test(v) ? "Revisá el correo: debería tener el formato nombre@empresa.com.ar." : ""; }
   };
 
+  // Plan Plus: información fiscal
+  var VALIDADORES_PLUS = {
+    "empresa.cuit": function (v) { return !v.trim() ? "Ingresá el CUIT de la empresa." : !cuitValido(v) ? "Revisá el CUIT: son 11 números (podés escribirlo con guiones)." : ""; },
+    "empresa.iva": function (v) { return !v ? "Elegí la condición frente al IVA." : ""; },
+    "empresa.iibb": function (v) { return !v.trim() ? "Ingresá el número de Ingresos Brutos." : ""; },
+    "empresa.inicio_actividades": function (v) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return "Ingresá la fecha de inicio de actividades.";
+      return v > new Date().toISOString().slice(0, 10) ? "La fecha no puede ser posterior a hoy." : "";
+    },
+    "empresa.domicilio_fiscal": function (v) { return !v.trim() ? "Ingresá el domicilio fiscal." : ""; }
+  };
+
+  function validadores() {
+    if (!esPlus()) return VALIDADORES;
+    var todos = {};
+    [VALIDADORES, VALIDADORES_PLUS].forEach(function (m) { Object.keys(m).forEach(function (k) { todos[k] = m[k]; }); });
+    return todos;
+  }
+
+  function cuitValido(v) {
+    var n = String(v || "").replace(/[\s-]/g, "");
+    if (!/^\d{11}$/.test(n)) return false;
+    var pesos = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2], suma = 0;
+    for (var i = 0; i < 10; i++) suma += +n[i] * pesos[i];
+    var dv = 11 - suma % 11;
+    if (dv === 11) dv = 0;
+    return dv !== 10 && dv === +n[10];
+  }
+
   function inputDe(ruta) { return $('[data-campo="' + ruta + '"]'); }
 
   function validarCampo(ruta, mostrar) {
     if (ruta.indexOf("numeracion.") === 0) { return validarNumeracionTipo(ruta.split(".")[1], mostrar !== false); }
-    var fn = VALIDADORES[ruta]; if (!fn) return true;
+    var fn = validadores()[ruta]; if (!fn) return true;
     var msg = fn(String(leerRuta(S.datos, ruta) || ""));
     var el = inputDe(ruta);
     if (mostrar !== false && el) { var er = document.getElementById(el.id + "-error"); if (msg) mostrarErrorCampo(el, er, msg); else ocultarErrorCampo(el, er); }
@@ -468,13 +533,16 @@
 
   function pasoValido(n) {
     if (n === 1) {
-      return Object.keys(VALIDADORES).every(function (r) { return !VALIDADORES[r](String(leerRuta(S.datos, r) || "")); })
-        && P.numeracion.tipos.every(function (t) { return !Object.keys(erroresNumeracion(t.clave)).length; });
+      var v = validadores();
+      return Object.keys(v).every(function (r) { return !v[r](String(leerRuta(S.datos, r) || "")); })
+        && P.numeracion.tipos.every(function (t) { return !Object.keys(erroresNumeracion(t.clave)).length; })
+        && (!esPlus() || !erroresArca().length);
     }
     if (n === 2) {
       var d = S.datos;
       if (!d.inicio.modo || !d.usuarios.quiere) return false;
       if (d.usuarios.quiere === "si" && !hayUsuarios()) return false;
+      if (esPlus() && (erroresListas().length || erroresFilas("almacenes.lista").length || faltaClientes().length)) return false;
       return true;
     }
     return true;
@@ -483,13 +551,20 @@
   function validarPaso1() {
     S.tocados["*"] = true;
     var primero = null;
-    Object.keys(VALIDADORES).forEach(function (r) { if (!validarCampo(r) && !primero) primero = inputDe(r); });
+    Object.keys(validadores()).forEach(function (r) { if (!validarCampo(r) && !primero) primero = inputDe(r); });
     P.numeracion.tipos.forEach(function (t) {
       if (!validarNumeracionTipo(t.clave, true) && !primero) {
         var e = erroresNumeracion(t.clave);
         primero = inputDe("numeracion." + t.clave + "." + ["prefijo", "inicio", "fin", "actual"].filter(function (c) { return e[c]; })[0]);
       }
     });
+    if (esPlus()) {
+      var ea = erroresArca();
+      if (S.datos.arca.pv !== "si" && S.datos.arca.pv !== "no") mostrarError($("#arca-pv-error"), "Indicá si ya tenés un punto de venta para facturación electrónica.");
+      else ocultarError($("#arca-pv-error"));
+      var pf = marcarErroresFilas("arca.puntos");
+      primero = primero || (ea.length && (pf || $('[name="arca-pv"]'))) || null;
+    }
     if (primero) { primero.focus(); return false; }
     return true;
   }
@@ -501,6 +576,17 @@
     if (S.editando) { mostrarError($("#usuarios-error"), "Guardá o cancelá el usuario que estás editando."); primero = primero || $("#editor-usuario input"); }
     else if (!d.usuarios.quiere) { mostrarError($("#usuarios-error"), "Indicá si querés agregar más usuarios."); primero = primero || $('[name="usuarios-quiere"]'); }
     else if (d.usuarios.quiere === "si" && !hayUsuarios()) { mostrarError($("#usuarios-error"), "Agregá al menos un usuario, adjuntá la planilla de usuarios o elegí «Utilizar únicamente la cuenta principal»."); primero = primero || $("#btn-agregar-usuario"); }
+    if (esPlus()) {
+      var fc = faltaClientes();
+      if (fc.length) { toast("La planilla de " + fc[0].toLowerCase() + " necesita también la planilla de clientes."); primero = primero || $('[data-importacion="clientes"] .bv-acordeon-btn'); }
+      var el = erroresListas();
+      if (d.listas.quiere === "si" && !d.listas.lista.length) mostrarError($("#listas-error"), "Agregá al menos una lista de precios o elegí «No, uso solo la lista general».");
+      else ocultarError($("#listas-error"));
+      var pl = marcarErroresFilas("listas.lista");
+      if (el.length) primero = primero || pl || $("#listas-panel [data-agregar-fila]");
+      var pa = marcarErroresFilas("almacenes.lista");
+      primero = primero || pa;
+    }
     if (primero) { primero.focus(); return false; }
     return true;
   }
@@ -552,10 +638,24 @@
      Paso 2: importaciones y usuarios
      --------------------------------------------------------- */
   function construirImportaciones() {
-    var h = "";
-    P.importaciones.forEach(function (i) {
+    var h = "", grupos = [];
+    P.importaciones.forEach(function (i) { if (grupos.indexOf(i.grupo) < 0) grupos.push(i.grupo); });
+    grupos.forEach(function (g) {
+      h += '<div class="bv-imp-grupo" data-grupo="' + esc(g || "") + '">' +
+        (g ? '<h3 class="bv-imp-grupo-tit" data-solo-plan="plus" hidden>' + esc(P.gruposImportacion[g] || g) + "</h3>" : "");
+      P.importaciones.filter(function (i) { return i.grupo === g; }).forEach(function (i) { h += acordeonImportacion(i); });
+      h += "</div>";
+    });
+    $("#importaciones").innerHTML = h;
+    // Planilla opcional de usuarios (paso 2, «Agregar más usuarios»)
+    $("#planilla-usuarios").hidden = !P.planillaUsuarios;
+    $("#planilla-usuarios-descarga").setAttribute("data-planilla", P.planillaUsuarios || "");
+    pintarPlanillas();
+  }
+
+  function acordeonImportacion(i) {
       var cid = "acc-" + i.clave;
-      h += '<div class="bv-acordeon" data-importacion="' + i.clave + '">' +
+      return '<div class="bv-acordeon" data-importacion="' + i.clave + '"' + (i.planes ? ' data-planes="' + i.planes.join(" ") + '"' : "") + '>' +
         '<div class="bv-acordeon-cab">' +
         '<label class="bv-check"><input type="checkbox" data-campo="importar.' + i.clave + '"><span class="bv-check-caja" aria-hidden="true">' + ico("check") + '</span><span class="bv-sr">Importar ' + esc(i.titulo) + "</span></label>" +
         '<button type="button" class="bv-acordeon-btn" aria-expanded="false" aria-controls="' + cid + '">' +
@@ -570,12 +670,6 @@
         '<span class="bv-label">' + esc(i.subir) + "</span>" +
         '<div class="bv-carga" data-carga="importacion_' + i.clave + '" data-tipo="planilla" data-importacion-carga="' + i.clave + '"></div>' +
         "</div></div>";
-    });
-    $("#importaciones").innerHTML = h;
-    // Planilla opcional de usuarios (paso 2, «Agregar más usuarios»)
-    $("#planilla-usuarios").hidden = !P.planillaUsuarios;
-    $("#planilla-usuarios-descarga").setAttribute("data-planilla", P.planillaUsuarios || "");
-    pintarPlanillas();
   }
 
   // Las planillas modelo disponibles las informa el servidor (archivos presentes en /bienvenida/planillas/)
@@ -585,7 +679,7 @@
     $$("[data-planilla]").forEach(function (el) {
       var n = el.getAttribute("data-planilla");
       el.innerHTML = planillaDisponible(n)
-        ? '<a class="bv-btn bv-btn-secundario bv-btn-chico" href="planillas/' + encodeURIComponent(n) + '" download>' + ico("descargar") + "<span>Descargar planilla modelo</span></a>"
+        ? '<a class="bv-btn bv-btn-secundario bv-btn-chico" href="/bienvenida/planillas/' + encodeURIComponent(n) + '" download>' + ico("descargar") + "<span>Descargar planilla modelo</span></a>"
         : '<button class="bv-btn bv-btn-secundario bv-btn-chico" type="button" disabled title="Las planillas modelo se publicarán en breve">' + ico("descargar") + "<span>Planilla modelo en preparación</span></button>";
     });
   }
@@ -615,6 +709,7 @@
     $("#seccion-importar").hidden = d.inicio.modo !== "importar";
     P.importaciones.forEach(function (i) {
       var a = $('[data-importacion="' + i.clave + '"]'), e = estadoImportacion(i.clave);
+      a.hidden = !enPlan(i);
       var badge = a.querySelector("[data-estado-importacion]");
       badge.className = "bv-estado bv-estado-" + e[0];
       badge.textContent = e[1];
@@ -623,6 +718,14 @@
       if (av) av.hidden = !(d.importar[i.clave] && !d.importar[i.requiere]);
     });
     $("#usuarios-panel").hidden = d.usuarios.quiere !== "si";
+    if (esPlus()) {
+      $("#listas-panel").hidden = d.listas.quiere !== "si";
+      // Si manda la planilla de almacenes y stock, no se le piden los almacenes dos veces
+      var conPlanilla = d.inicio.modo === "importar" && (d.importar.almacenes || !!S.archivos.importacion_almacenes);
+      $("#almacenes-planilla").hidden = !conPlanilla;
+      $("#almacenes-ayuda").hidden = conPlanilla;
+      $('[data-agregar-fila="almacenes.lista"]').hidden = conPlanilla;
+    }
     pintarUsuarios();
     if (S.paso) pintarStepper();
   }
@@ -758,6 +861,143 @@
     pintarPaso2(); marcarCambio(); guardar();
     $("#btn-agregar-usuario").focus();
     toast("Eliminaste a " + quitado.nombre + " " + quitado.apellido + ".", "Deshacer", function () { lista.splice(i, 0, quitado); pintarPaso2(); marcarCambio(); guardar(); });
+  }
+
+  /* ---------------------------------------------------------
+     Plan Plus · filas editables: puntos de venta, listas de precios y almacenes
+     (en desktop, una fila por registro con encabezado; en mobile, tarjetas)
+     --------------------------------------------------------- */
+  var SINO = [["si", "Sí"], ["no", "No"]];
+  var FILAS = {
+    "arca.puntos": { nombre: "punto de venta", un: "un", columnas: [
+      { k: "numero", t: "Número de punto de venta", ph: "0002", max: 5, modo: "numeric", req: true },
+      { k: "nombre", t: "Nombre o uso", ph: "Taller, Mostrador…", max: 60, req: true },
+      { k: "factura_ot", t: "¿Factura órdenes de trabajo?", opciones: SINO, req: true }] },
+    "listas.lista": { nombre: "lista de precios", un: "una", columnas: [
+      { k: "nombre", t: "Nombre de la lista", ph: "Mayorista", max: 60, req: true },
+      { k: "tipo", t: "Tipo de ajuste", opciones: [["recargo", "Recargo"], ["descuento", "Descuento"]], req: true },
+      { k: "porcentaje", t: "Porcentaje sobre la lista general", ph: "10", max: 7, modo: "decimal", sufijo: "%", req: true }] },
+    "almacenes.lista": { nombre: "almacén", un: "un", columnas: [
+      { k: "nombre", t: "Almacén o depósito", ph: "Depósito central", max: 80, req: true },
+      { k: "ubicacion", t: "Ubicación", ph: "Dirección o referencia", max: 150 },
+      { k: "principal", t: "¿Es el principal?", opciones: SINO, req: true }] }
+  };
+  S.filasTocadas = {};
+
+  function filasDe(ruta) { return leerRuta(S.datos, ruta) || []; }
+
+  function erroresFila(ruta, f, lista) {
+    var e = {}, def = FILAS[ruta];
+    def.columnas.forEach(function (c) { if (c.req && !String(f[c.k] || "").trim()) e[c.k] = c.opciones ? "Elegí una opción" : "Obligatorio"; });
+    if (ruta === "arca.puntos" && !e.numero) {
+      var n = String(f.numero).trim();
+      if (!/^\d{1,5}$/.test(n) || +n === 0) e.numero = "Hasta 5 números";
+      else if (lista.some(function (o) { return o !== f && +String(o.numero).trim() === +n; })) e.numero = "Está repetido";
+    }
+    if (ruta === "listas.lista" && !e.porcentaje) {
+      var p = String(f.porcentaje).trim();
+      if (!/^\d{1,4}([.,]\d{1,2})?$/.test(p) || parseFloat(p.replace(",", ".")) <= 0) e.porcentaje = "Un número mayor que 0";
+    }
+    return e;
+  }
+
+  function erroresFilas(ruta) {
+    var lista = filasDe(ruta), out = [];
+    lista.forEach(function (f, i) { var e = erroresFila(ruta, f, lista); if (Object.keys(e).length) out.push({ i: i, e: e }); });
+    return out;
+  }
+
+  function erroresArca() {
+    var a = S.datos.arca;
+    if (a.pv !== "si" && a.pv !== "no") return ["pv"];
+    if (a.pv === "si") return a.puntos.length ? erroresFilas("arca.puntos") : ["sin puntos"];
+    return [];
+  }
+
+  function erroresListas() {
+    var l = S.datos.listas;
+    if (l.quiere !== "si") return [];
+    return l.lista.length ? erroresFilas("listas.lista") : ["sin listas"];
+  }
+
+  // Saldos iniciales y matafuegos necesitan la planilla de clientes (Plan Plus)
+  function faltaClientes() {
+    if (S.datos.inicio.modo !== "importar" || S.archivos["importacion_" + P.importacionClientes]) return [];
+    return P.importaciones.filter(function (i) { return enPlan(i) && i.requiere === P.importacionClientes && S.archivos["importacion_" + i.clave]; })
+      .map(function (i) { return i.titulo; });
+  }
+
+  function idFila(ruta, i, k) { return "f-" + ruta.replace(/\./g, "-") + "-" + i + "-" + k; }
+
+  function pintarFilas(ruta) {
+    var cont = $('[data-filas="' + ruta + '"]'); if (!cont) return;
+    var def = FILAS[ruta], lista = filasDe(ruta), h = "";
+    if (lista.length) {
+      h += '<div class="bv-fila bv-fila-cab" aria-hidden="true">' + def.columnas.map(function (c) {
+        return "<span>" + esc(c.t) + (c.req ? ' <span class="bv-req">*</span>' : "") + "</span>";
+      }).join("") + "<span></span></div>";
+    }
+    lista.forEach(function (f, i) {
+      h += '<div class="bv-fila" role="group" aria-label="' + esc(def.nombre.charAt(0).toUpperCase() + def.nombre.slice(1)) + " " + (i + 1) + '">';
+      def.columnas.forEach(function (c) {
+        var id = idFila(ruta, i, c.k), v = f[c.k] == null ? "" : String(f[c.k]);
+        h += '<div class="bv-campo bv-fila-campo"><label class="bv-fila-label" for="' + id + '">' + esc(c.t) + (c.req ? ' <span class="bv-req" aria-hidden="true">*</span>' : ' <span class="bv-opcional-txt">(opcional)</span>') + "</label>";
+        var attrs = ' id="' + id + '" data-fila="' + ruta + '" data-i="' + i + '" data-k="' + c.k + '" aria-describedby="' + id + '-error"';
+        if (c.opciones) {
+          h += '<select class="bv-input"' + attrs + '><option value="">Elegí</option>' + c.opciones.map(function (o) {
+            return '<option value="' + o[0] + '"' + (v === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>";
+          }).join("") + "</select>";
+        } else {
+          var input = '<input class="bv-input' + (c.modo === "numeric" ? " bv-input-num" : "") + '" type="text"' + attrs + ' value="' + esc(v) + '" maxlength="' + c.max + '"' +
+            (c.ph ? ' placeholder="' + esc(c.ph) + '"' : "") + (c.modo ? ' inputmode="' + c.modo + '"' : "") + ' autocomplete="off">';
+          h += c.sufijo ? '<span class="bv-input-sufijo">' + input + '<span aria-hidden="true">' + esc(c.sufijo) + "</span></span>" : input;
+        }
+        h += '<p class="bv-error" id="' + id + '-error" hidden></p></div>';
+      });
+      h += '<button type="button" class="bv-btn-icono bv-btn-icono-peligro bv-fila-quitar" data-quitar-fila="' + ruta + '" data-i="' + i + '" title="Quitar">' + ico("basura") +
+        '<span class="bv-sr">Quitar ' + esc(def.nombre) + " " + (i + 1) + "</span></button></div>";
+    });
+    cont.innerHTML = h;
+    if (S.filasTocadas[ruta]) marcarErroresFilas(ruta, true);
+  }
+
+  // Muestra los errores de las filas; devuelve el primer campo con error
+  function marcarErroresFilas(ruta, sinTocar) {
+    if (!sinTocar) S.filasTocadas[ruta] = true;
+    var lista = filasDe(ruta), primero = null;
+    lista.forEach(function (f, i) {
+      var e = erroresFila(ruta, f, lista);
+      FILAS[ruta].columnas.forEach(function (c) {
+        var el = document.getElementById(idFila(ruta, i, c.k)), er = document.getElementById(idFila(ruta, i, c.k) + "-error");
+        if (!el) return;
+        if (e[c.k]) { mostrarErrorCampo(el, er, e[c.k]); primero = primero || el; } else ocultarErrorCampo(el, er);
+      });
+    });
+    return primero;
+  }
+
+  function agregarFila(ruta, sinFoco) {
+    var nueva = { id: "f" + Date.now().toString(36) };
+    FILAS[ruta].columnas.forEach(function (c) { nueva[c.k] = ""; });
+    filasDe(ruta).push(nueva);
+    pintarFilas(ruta);
+    marcarCambio();
+    if (!sinFoco) { var el = document.getElementById(idFila(ruta, filasDe(ruta).length - 1, FILAS[ruta].columnas[0].k)); if (el) el.focus(); }
+  }
+
+  function quitarFila(ruta, i) {
+    var lista = filasDe(ruta), quitada = lista.splice(i, 1)[0];
+    pintarFilas(ruta); pintarPaso2(); marcarCambio(); guardar();
+    var btn = $('[data-agregar-fila="' + ruta + '"]'); if (btn && !btn.hidden) btn.focus();
+    toast("Quitaste " + FILAS[ruta].un + " " + FILAS[ruta].nombre + ".", "Deshacer", function () { lista.splice(i, 0, quitada); pintarFilas(ruta); pintarPaso2(); marcarCambio(); guardar(); });
+  }
+
+  function alCambiarFila(el) {
+    var ruta = el.getAttribute("data-fila"), f = filasDe(ruta)[+el.getAttribute("data-i")];
+    if (!f) return;
+    f[el.getAttribute("data-k")] = el.value;
+    if (S.filasTocadas[ruta]) marcarErroresFilas(ruta, true);
+    marcarCambio();
   }
 
   /* ---------------------------------------------------------
@@ -1023,6 +1263,12 @@
       : '<span class="bv-rs-muted">Sin logo</span>';
     h += seccionResumen("Datos de la empresa", "empresa", 1, "#bloque-empresa",
       filas([["Razón social", d.empresa.nombre], ["N.º de recargador", d.empresa.habilitacion], ["Logo", logoHtml, true]]));
+    if (esPlus()) {
+      var fi = d.empresa.inicio_actividades.split("-");
+      h += seccionResumen("Información fiscal", "fiscal", 1, "#bloque-fiscal",
+        filas([["CUIT", d.empresa.cuit], ["Condición frente al IVA", d.empresa.iva], ["Ingresos Brutos", d.empresa.iibb],
+          ["Domicilio fiscal", d.empresa.domicilio_fiscal], ["Inicio de actividades", fi.length === 3 ? fi[2] + "/" + fi[1] + "/" + fi[0] : ""]]));
+    }
 
     var tabla = '<div class="bv-rs-tabla" role="table" aria-label="Numeración de obleas y tarjetas">' +
       '<div class="bv-rs-tr bv-rs-th" role="row"><span role="columnheader">Tipo</span><span role="columnheader">Prefijo</span><span role="columnheader">Inicio</span><span role="columnheader">Fin</span><span role="columnheader">' + esc(ACTUAL.corta || ACTUAL.etiqueta) + "</span></div>" +
@@ -1038,15 +1284,16 @@
 
     h += seccionResumen("Administrador principal", "admin", 1, "#bloque-admin",
       filas([["Usuario", d.admin.usuario], ["Correo electrónico", d.admin.email]]));
+    if (esPlus()) h += seccionResumen("Facturación electrónica", "factura", 1, "#bloque-arca", resumenArca());
 
     var modalidad = d.inicio.modo === "importar" ? "Importar mis datos" : "Empezar desde cero";
     var filasCarga = [["Modalidad", modalidad]];
     if (d.inicio.modo === "importar") {
-      var sel = P.importaciones.filter(function (i) { return d.importar[i.clave]; });
+      var sel = P.importaciones.filter(function (i) { return enPlan(i) && d.importar[i.clave]; });
       var lista = !sel.length ? '<span class="bv-rs-atencion">' + ico("alerta") + "Ninguna planilla seleccionada</span>"
         : '<ul class="bv-rs-lista">' + sel.map(function (i) {
           var a = S.archivos["importacion_" + i.clave];
-          return "<li><span>" + esc(i.titulo) + "</span>" + (a
+          return "<li><span>" + (esPlus() && i.grupo ? '<small class="bv-rs-muted">' + esc(P.gruposImportacion[i.grupo]) + " › </small>" : "") + esc(i.titulo) + "</span>" + (a
             ? '<span class="bv-rs-archivo">' + ico("check") + esc(a.nombre) + "</span>"
             : '<span class="bv-rs-atencion">' + ico("alerta") + "Pendiente de carga</span>") + "</li>";
         }).join("") + "</ul>";
@@ -1061,11 +1308,47 @@
         return "<li><span>" + esc(u.nombre + " " + u.apellido) + ' <small class="bv-rs-muted">' + esc(u.usuario) + '</small></span><small class="bv-rs-muted">' + det + "</small></li>";
       }).join("") : "") +
       (pu ? '<li><span>Planilla de usuarios</span><span class="bv-rs-archivo">' + ico("check") + esc(pu.nombre) + "</span></li>" : "") + "</ul>";
-    filasCarga.push(["Usuarios adicionales", usuarios, conLista || !!pu]);
-    h += seccionResumen("Carga inicial", "importar", 2, "#grupo-modo", filas(filasCarga));
+    if (!esPlus()) {
+      filasCarga.push(["Usuarios adicionales", usuarios, conLista || !!pu]);
+      h += seccionResumen("Carga inicial", "importar", 2, "#grupo-modo", filas(filasCarga));
+    } else {
+      h += seccionResumen("Carga inicial", "importar", 2, "#grupo-modo", filas(filasCarga));
+      h += seccionResumen("Listas de precios adicionales", "precio", 2, "#bloque-listas", resumenTabla("listas.lista",
+        d.listas.quiere === "si" ? d.listas.lista.map(function (l) { return [l.nombre, l.tipo === "descuento" ? "Descuento" : "Recargo", String(l.porcentaje).replace(".", ",") + " %"]; }) : null,
+        ["Lista", "Ajuste", "Porcentaje"], d.listas.quiere === "no" ? "No, solo la lista general" : "Sin listas adicionales"));
+      var conPlanilla = d.inicio.modo === "importar" && (d.importar.almacenes || !!S.archivos.importacion_almacenes);
+      h += seccionResumen("Almacenes y depósitos", "deposito", 2, "#bloque-almacenes", resumenTabla("almacenes.lista",
+        d.almacenes.lista.map(function (a) { return [a.nombre, a.ubicacion || "—", a.principal === "si" ? "Sí" : "No"]; }),
+        ["Almacén", "Ubicación", "Principal"], conPlanilla ? "Incluidos en la planilla Almacenes y stock inicial" : "Sin almacenes cargados"));
+      h += seccionResumen("Usuarios adicionales", "usuarios", 2, "#seccion-usuarios", conLista || pu ? usuarios : '<p class="bv-rs-muted bv-rs-vacio">Solo administrador principal</p>');
+    }
 
     $("#resumen").innerHTML = h;
     abrirObservaciones(!!String(d.observaciones || "").trim(), true);
+  }
+
+  function resumenArca() {
+    var a = S.datos.arca, h = filas([["Punto de venta por web service", a.pv === "si" ? "Sí, ya tengo" : a.pv === "no" ? "No, necesito ayuda para configurarlo" : ""]]);
+    if (a.pv === "si" && a.puntos.length) {
+      h += '<div class="bv-rs-tabla bv-rs-tabla-3" role="table" aria-label="Puntos de venta">' +
+        '<div class="bv-rs-tr bv-rs-th" role="row"><span role="columnheader">Punto de venta</span><span role="columnheader">Nombre o uso</span><span role="columnheader">¿Factura órdenes de trabajo?</span></div>' +
+        a.puntos.map(function (p) {
+          return '<div class="bv-rs-tr" role="row"><span role="rowheader" class="bv-num bv-rs-tipo">' + esc(p.numero) + '</span><span role="cell" data-col="Nombre o uso">' + esc(p.nombre) +
+            '</span><span role="cell" data-col="¿Factura OT?">' + (p.factura_ot === "si" ? "Sí" : "No") + "</span></div>";
+        }).join("") + "</div>";
+    }
+    h += '<p class="bv-rs-pendiente">' + ico("reloj") + "<span><strong>Certificado digital:</strong> pendiente. Lo coordinamos con vos después del envío; la facturación electrónica se habilita cuando esté autorizado.</span></p>";
+    return h;
+  }
+
+  function resumenTabla(ruta, filasT, cab, vacio) {
+    if (!filasT || !filasT.length) return '<p class="bv-rs-muted bv-rs-vacio">' + esc(vacio) + "</p>";
+    return '<div class="bv-rs-tabla bv-rs-tabla-3" role="table">' +
+      '<div class="bv-rs-tr bv-rs-th" role="row">' + cab.map(function (c) { return '<span role="columnheader">' + esc(c) + "</span>"; }).join("") + "</div>" +
+      filasT.map(function (f) {
+        return '<div class="bv-rs-tr" role="row"><span role="rowheader" class="bv-rs-tipo">' + esc(f[0]) + "</span>" +
+          f.slice(1).map(function (v, i) { return '<span role="cell" data-col="' + esc(cab[i + 1]) + '">' + esc(v) + "</span>"; }).join("") + "</div>";
+      }).join("") + "</div>";
   }
 
   function abrirObservaciones(abrir, sinFoco) {
@@ -1165,10 +1448,10 @@
 
     var flujo = $("#p-flujo");
     flujo.addEventListener("input", alCambiarCampo);
-    flujo.addEventListener("change", function (e) { if (e.target.type === "radio" || e.target.type === "checkbox" || e.target.tagName === "SELECT") alCambiarCampo(e); });
+    flujo.addEventListener("change", function (e) { if (e.target.type === "radio" || e.target.type === "checkbox" || e.target.tagName === "SELECT" || e.target.type === "date") alCambiarCampo(e); });
     flujo.addEventListener("focusout", function (e) {
       var r = e.target.getAttribute && e.target.getAttribute("data-campo");
-      if (r && (VALIDADORES[r] || r.indexOf("numeracion.") === 0) && String(e.target.value).trim()) { S.tocados[r] = true; validarCampo(r); }
+      if (r && (validadores()[r] || r.indexOf("numeracion.") === 0) && String(e.target.value).trim()) { S.tocados[r] = true; validarCampo(r); }
     });
 
     $("#paso-1").addEventListener("submit", function (e) {
@@ -1187,6 +1470,8 @@
       else if (t.matches('[data-accion="guardar-salir"]')) guardarYSalir(t);
       else if (t.matches(".bv-acordeon-btn")) abrirAcordeon(t.closest("[data-importacion]").getAttribute("data-importacion"));
       else if (t.matches("[data-seleccionar]")) { var k = t.getAttribute("data-seleccionar"); S.datos.importar[k] = true; pintarCampos(); abrirAcordeon(k, true); marcarCambio(); $('[data-campo="importar.' + k + '"]').focus(); }
+      else if (t.matches("[data-agregar-fila]")) agregarFila(t.getAttribute("data-agregar-fila"));
+      else if (t.matches("[data-quitar-fila]")) quitarFila(t.getAttribute("data-quitar-fila"), +t.getAttribute("data-i"));
       else if (t.matches("#btn-agregar-usuario")) abrirEditor("nuevo");
       else if (t.matches("[data-editar-usuario]")) abrirEditor(t.getAttribute("data-editar-usuario"));
       else if (t.matches("[data-eliminar-usuario]")) eliminarUsuario(t.getAttribute("data-eliminar-usuario"));

@@ -72,6 +72,7 @@ class Enlace(models.Model):
     email = models.EmailField()
     token_hash = models.CharField(max_length=64, unique=True)
     solicitud = models.ForeignKey(Solicitud, null=True, blank=True, on_delete=models.CASCADE, related_name="enlaces")
+    plan = models.CharField(max_length=20, blank=True, help_text="Plan del enlace desde el que se pidió el acceso (/bienvenida/<plan>/).")
     ip_hash = models.CharField(max_length=64, blank=True)
     creado = models.DateTimeField(auto_now_add=True)
     expira = models.DateTimeField()

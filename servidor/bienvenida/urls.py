@@ -20,6 +20,7 @@ urlpatterns = [
     path("dev/correos/<str:nombre>/", dev.correo, name="dev_correo"),
     path("dev/correos/<str:nombre>/<str:parte>/", dev.correo, name="dev_correo_parte"),
     path("dev/bienvenida/preview/", dev.preview, name="dev_preview"),
+    path("dev/bienvenida/<slug:plan>/", dev.plan_dev, name="dev_plan"),
     path("dev/bienvenida/preview/correo/<slug:tipo>/", dev.preview_correo, name="dev_preview_correo"),
     path("dev/bienvenida/preview/descarga/<slug:estado>/", dev.preview_descarga, name="dev_preview_descarga"),
     path("dev/bienvenida/preview/zip/", dev.preview_zip, name="dev_preview_zip"),

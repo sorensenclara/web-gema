@@ -13,12 +13,16 @@ window.BIENVENIDA_PRODUCTO = {
   whatsappTexto: "Hola, estoy completando la configuración inicial de GEMA y necesito ayuda.",
   whatsappNumeracion: "Hola, tengo dudas sobre la numeración de obleas y tarjetas al configurar GEMA.",
 
-  // Etiqueta del plan según lo que informe el servidor (solicitud.plan)
+  // Planes. Cada uno tiene su enlace fijo: /bienvenida/basico/ y /bienvenida/plus/ (/bienvenida/ sin plan es el Básico).
+  // Una vez creada la solicitud, manda el plan que informa el servidor (solicitud.plan).
   planes: {
     basico: "Plan Básico",
     plus: "Plan Plus"
   },
   planPorDefecto: "basico",
+
+  // Plan Plus · condición frente al IVA: las mismas opciones que las planillas modelo
+  condicionesIva: ["Responsable Inscripto", "Monotributista", "Exento", "Consumidor Final"],
 
   // Numeración de obleas y tarjetas.
   // PENDIENTE: confirmar en GEMA qué guarda el sistema y cambiar `significadoActual`:
@@ -62,9 +66,17 @@ window.BIENVENIDA_PRODUCTO = {
   // Planillas de importación. Las planillas modelo oficiales (vacías, públicas) van en
   // bienvenida/planillas/ con el nombre de `planilla`. El botón «Descargar planilla modelo»
   // se activa solo cuando el archivo está en esa carpeta; si falta, dice «Planilla modelo en preparación».
+  // `planes`: en qué planes se ofrece. `grupo`: sección del Plan Plus (en el Básico se muestran sin agrupar).
+  gruposImportacion: {
+    clientes: "Clientes y matafuegos",
+    productos: "Productos y servicios",
+    administracion: "Administración y stock"
+  },
   importaciones: [
     {
       clave: "clientes",
+      planes: ["basico", "plus"],
+      grupo: "clientes",
       titulo: "Clientes",
       icono: "usuarios",
       descripcion: "Importá tu base de clientes para evitar cargarlos individualmente.",
@@ -72,7 +84,21 @@ window.BIENVENIDA_PRODUCTO = {
       planilla: "GEMA-Clientes.xlsx"
     },
     {
+      clave: "saldos",
+      planes: ["plus"],
+      grupo: "clientes",
+      titulo: "Saldos iniciales de clientes",
+      icono: "saldo",
+      descripcion: "Deudas o saldos a favor de tus clientes al momento del alta, para arrancar con las cuentas corrientes al día.",
+      subir: "Subir planilla de saldos iniciales",
+      planilla: "GEMA-Saldos-Iniciales.xlsx",
+      requiere: "clientes",
+      avisoRequiere: "Para asociar cada saldo con su cliente, necesitamos que también completes la planilla de clientes."
+    },
+    {
       clave: "matafuegos",
+      planes: ["basico", "plus"],
+      grupo: "clientes",
       titulo: "Matafuegos",
       icono: "matafuego",
       descripcion: "Incorporá el inventario de matafuegos de tus clientes y mantené todos sus registros centralizados.",
@@ -83,6 +109,8 @@ window.BIENVENIDA_PRODUCTO = {
     },
     {
       clave: "rubros",
+      planes: ["basico", "plus"],
+      grupo: "productos",
       titulo: "Rubros y marcas",
       icono: "etiqueta",
       descripcion: "Incorporá las categorías y marcas que utilizás habitualmente en tu taller.",
@@ -92,11 +120,34 @@ window.BIENVENIDA_PRODUCTO = {
     },
     {
       clave: "productos",
+      planes: ["basico", "plus"],
+      grupo: "productos",
       titulo: "Productos y servicios",
       icono: "lista",
       descripcion: "Importá tu lista de precios, recargas, pruebas hidráulicas, repuestos y servicios técnicos.",
       subir: "Subir planilla de productos y servicios",
       planilla: "GEMA-Productos-y-Servicios.xlsx"
+    },
+    {
+      clave: "almacenes",
+      planes: ["plus"],
+      grupo: "administracion",
+      titulo: "Almacenes y stock inicial",
+      icono: "deposito",
+      descripcion: "Tus depósitos y la cantidad actual de cada producto en cada uno (hojas Almacenes y Stock inicial).",
+      ayuda: "El código de cada producto tiene que ser el mismo que en la planilla de productos y servicios.",
+      subir: "Subir planilla de almacenes y stock",
+      planilla: "GEMA-Almacenes-y-Stock.xlsx"
+    },
+    {
+      clave: "proveedores",
+      planes: ["plus"],
+      grupo: "administracion",
+      titulo: "Proveedores y saldos",
+      icono: "camion",
+      descripcion: "Tus proveedores con sus datos fiscales y, si corresponde, el saldo que les debés a la fecha del alta.",
+      subir: "Subir planilla de proveedores",
+      planilla: "GEMA-Proveedores.xlsx"
     }
   ],
 

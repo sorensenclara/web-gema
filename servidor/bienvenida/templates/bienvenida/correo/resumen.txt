@@ -7,19 +7,37 @@ DATOS DE LA EMPRESA
 - Número de recargador: {{ habilitacion }}
 - Correo de contacto: {{ email_contacto }}
 - Logo: {{ logo }}
-
+{% if es_plus %}
+INFORMACIÓN FISCAL
+{% for f in filas_fiscal %}- {{ f.0 }}: {{ f.1 }}
+{% endfor %}{% endif %}
 NUMERACIÓN DE OBLEAS Y TARJETAS
 {% for n in numeracion %}- {{ n.tipo }}: prefijo {{ n.prefijo }} · inicio {{ n.inicio }} · fin {{ n.fin }} · actual {{ n.actual }}
 {% endfor %}
 ADMINISTRADOR PRINCIPAL
 - Nombre de usuario: {{ admin_usuario }}
 - Correo electrónico: {{ admin_email }}
-
+{% if es_plus %}
+FACTURACIÓN ELECTRÓNICA (ARCA)
+- Punto de venta por web service: {{ arca_pv }}
+{% for pv in puntos_venta %}- Punto de venta {{ pv.numero }} · {{ pv.nombre }} · factura órdenes de trabajo: {{ pv.factura_ot }}
+{% endfor %}
+GESTIONES PENDIENTES CON ARCA (la facturación electrónica no está habilitada hasta completarlas)
+{% for g in pendientes_arca %}- {{ g }}
+{% endfor %}{% endif %}
 CARGA INICIAL
 - Modalidad: {{ modalidad }}
-{% for c in carga %}- {{ c.titulo }}: {{ c.estado }}
+{% for c in carga %}- {% if c.grupo %}{{ c.grupo }} › {% endif %}{{ c.titulo }}: {{ c.estado }}
 {% endfor %}- Usuarios adicionales: {{ usuarios_resumen }}
-{% if usuarios %}
+{% if es_plus %}
+LISTAS DE PRECIOS ADICIONALES
+{% for l in listas %}- {{ l.nombre }}: {{ l.tipo }} del {{ l.porcentaje }} % sobre la lista general
+{% empty %}- {{ listas_resumen }}
+{% endfor %}
+ALMACENES Y DEPÓSITOS
+{% for a in almacenes %}- {{ a.nombre }} · ubicación: {{ a.ubicacion }} · principal: {{ a.principal }}
+{% endfor %}- {{ almacenes_resumen }}
+{% endif %}{% if usuarios %}
 USUARIOS ADICIONALES
 {% for u in usuarios %}- {{ u.nombre }} ({{ u.tipo }}) · usuario {{ u.usuario }} · {{ u.email }} · rol: {{ u.rol }} · administrador: {{ u.admin }}{% if u.tipo == "Externo" %} · código de cliente: {{ u.cliente }}{% endif %}
 {% endfor %}{% endif %}

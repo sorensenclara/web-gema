@@ -80,8 +80,8 @@ class Base(TestCase):
         m = re.search(r"/bienvenida/acceso/#([A-Za-z0-9_-]+)", mail.outbox[i].body)
         return m.group(1)
 
-    def entrar(self, email="taller@ejemplo.com.ar"):
-        r = self.pedir("POST", "acceso/", {"email": email})
+    def entrar(self, email="taller@ejemplo.com.ar", plan=None):
+        r = self.pedir("POST", "acceso/", {"email": email, **({"plan": plan} if plan else {})})
         self.assertEqual(r.status_code, 200, r.content)
         r = self.pedir("POST", "acceso/validar/", {"token": self.token_del_correo()})
         self.assertEqual(r.status_code, 200, r.content)
@@ -251,7 +251,7 @@ class Circuito(Base):
         self.assertEqual(r.json()["referencia"], f"GEMA-{s.pk:06d}")
         self.assertEqual((s.estado, bool(s.enviada), bool(s.notif_interna), bool(s.notif_cliente)), ("enviada", True, True, True))
         interno, cliente = mail.outbox
-        self.assertEqual(interno.subject, "[GEMA] Nueva solicitud de alta — Matafuegos Tandil SRL")
+        self.assertEqual(interno.subject, "[GEMA BÁSICO] Nueva solicitud de alta — Matafuegos Tandil SRL")
         self.assertEqual(sorted(interno.to), ["implementaciones@geneos.com.ar", "info@geneos.com.ar"])
         self.assertEqual(interno.reply_to, ["taller@ejemplo.com.ar"])
         html = interno.alternatives[0][0]
@@ -483,7 +483,7 @@ class Recuperacion(Base):
         self.assertIn(s.referencia, out.getvalue())
         mail.outbox.clear()
         call_command("bienvenida_reenviar", s.referencia, "--cliente", stdout=io.StringIO())
-        self.assertEqual([m.subject.split(" ")[0] for m in mail.outbox], ["[GEMA]", "GEMA"])
+        self.assertEqual([m.subject.split(" —")[0].split(" Nueva")[0] for m in mail.outbox], ["[GEMA BÁSICO]", "GEMA | Recibimos tu información"])
         self.assertEqual(Enlace.objects.filter(proposito="descarga").count(), 2)  # el reenvío trae un enlace de descarga nuevo
 
 
@@ -531,5 +531,109 @@ class UsuariosYPlanillas(Base):
     def test_planillas_oficiales_publicadas(self):
         from . import configuracion
         self.assertEqual(configuracion.planillas_disponibles(),
-                         ["GEMA-Clientes.xlsx", "GEMA-Matafuegos.xlsx", "GEMA-Productos-y-Servicios.xlsx", "GEMA-Rubros-y-Marcas.xlsx",
-                          "GEMA-Usuarios.xlsx"])
+                         ["GEMA-Almacenes-y-Stock.xlsx", "GEMA-Clientes.xlsx", "GEMA-Matafuegos.xlsx", "GEMA-Productos-y-Servicios.xlsx",
+                          "GEMA-Proveedores.xlsx", "GEMA-Rubros-y-Marcas.xlsx", "GEMA-Saldos-Iniciales.xlsx", "GEMA-Usuarios.xlsx"])
+
+
+def datos_plus(**extra):
+    d = datos_completos()
+    d["empresa"].update({"cuit": "30-71234567-1", "iva": "Responsable Inscripto", "iibb": "901-123456-7",
+                         "domicilio_fiscal": "Av. Colón 1234, Tandil, Buenos Aires", "inicio_actividades": "2015-03-01"})
+    d["arca"] = {"pv": "si", "puntos": [{"id": "p1", "numero": "2", "nombre": "Taller", "factura_ot": "si"},
+                                        {"id": "p2", "numero": "3", "nombre": "Mostrador", "factura_ot": "no"}]}
+    d["importar"].update({"saldos": True, "almacenes": False, "proveedores": True})
+    d["listas"] = {"quiere": "si", "lista": [{"id": "l1", "nombre": "Mayorista", "tipo": "descuento", "porcentaje": "12,5"}]}
+    d["almacenes"] = {"lista": [{"id": "a1", "nombre": "Depósito central", "ubicacion": "Av. Colón 1234", "principal": "si"}]}
+    d.update(extra)
+    return d
+
+
+@mock.patch.dict(os.environ, ENTORNO)
+class PlanPlus(Base):
+    """Enlace fijo por plan, datos propios del Plus, correo a GENEOS y ZIP. El Básico sigue igual."""
+
+    def test_el_plan_sale_del_enlace(self):
+        s = self.entrar("plus@ejemplo.com.ar", plan="plus")
+        self.assertEqual(s.plan, "plus")
+        self.assertEqual(Enlace.objects.get(email="plus@ejemplo.com.ar").plan, "plus")
+        self.assertEqual(self.pedir("GET", "sesion/").json()["plan"], "plus")
+        self.assertEqual(self.entrar("basico@ejemplo.com.ar").plan, "basico")          # sin plan: Básico
+        self.assertEqual(self.entrar("raro@ejemplo.com.ar", plan="oro").plan, "basico")  # plan desconocido: Básico
+
+    def test_otro_enlace_no_cambia_la_solicitud(self):
+        s = self.entrar("taller@ejemplo.com.ar", plan="basico")
+        self.client.cookies.clear()
+        Enlace.objects.update(creado=timezone.now() - timedelta(minutes=5))
+        self.pedir("POST", "acceso/", {"email": "taller@ejemplo.com.ar", "plan": "plus"})
+        r = self.pedir("POST", "acceso/validar/", {"token": self.token_del_correo()})
+        self.assertEqual((r.json()["plan"], r.json()["plan_pedido"]), ("basico", "plus"))
+        s.refresh_from_db()
+        self.assertEqual(s.plan, "basico")
+        self.assertEqual(Solicitud.objects.count(), 1)
+
+    def test_envio_plus_completo(self):
+        s = self.entrar("taller@ejemplo.com.ar", plan="plus")
+        self.guardar(datos_plus(), 0)
+        for campo, nombre in (("importacion_clientes", "clientes.xlsx"), ("importacion_saldos", "saldos.xlsx"),
+                              ("importacion_matafuegos", "matafuegos.xlsx"), ("importacion_proveedores", "proveedores.xlsx")):
+            self.assertEqual(self.subir(campo, xlsx(), nombre).status_code, 200)
+        r = self.pedir("POST", "enviar/", {"version": 1})
+        self.assertEqual(r.status_code, 200, r.content)
+        interno = next(m for m in mail.outbox if "Nueva solicitud" in m.subject)
+        self.assertEqual(interno.subject, "[GEMA PLUS] Nueva solicitud de alta — Matafuegos Tandil SRL")
+        cuerpo = interno.body
+        for texto in ("INFORMACIÓN FISCAL", "CUIT: 30-71234567-1", "Responsable Inscripto", "01/03/2015",
+                      "Punto de venta 2 · Taller · factura órdenes de trabajo: Sí", "GESTIONES PENDIENTES CON ARCA", ".csr", ".crt",
+                      "Clientes y matafuegos › Saldos iniciales de clientes: Archivo recibido", "Mayorista: Descuento del 12,5 %",
+                      "Depósito central · ubicación: Av. Colón 1234 · principal: Sí"):
+            self.assertIn(texto, cuerpo)
+        html = interno.alternatives[0][0]
+        self.assertIn("Gestiones pendientes con ARCA", html)
+        self.assertIn("Listas de precios adicionales", html)
+        s.refresh_from_db()
+        from . import archivos, correos
+        from .productos import producto
+        nombres = zipfile.ZipFile(io.BytesIO(archivos.armar_zip(s, producto("gema"), correos.resumen_texto(s)))).namelist()
+        ref = s.referencia
+        self.assertEqual(nombres, [f"{ref} - Resumen.txt", f"01 - {ref} - Clientes.xlsx", f"02 - {ref} - Saldos iniciales de clientes.xlsx",
+                                   f"03 - {ref} - Matafuegos.xlsx", f"04 - {ref} - Proveedores.xlsx"])
+
+    def test_validaciones_plus(self):
+        self.entrar("taller@ejemplo.com.ar", plan="plus")
+        malo = datos_plus()
+        malo["empresa"]["cuit"] = "30-71234567-2"
+        malo["arca"]["puntos"][1]["numero"] = "2"
+        malo["listas"]["lista"][0]["porcentaje"] = "abc"
+        self.guardar(malo, 0)
+        self.subir("importacion_saldos", xlsx(), "saldos.xlsx")
+        r = self.pedir("POST", "enviar/", {"version": 1})
+        self.assertEqual(r.status_code, 400)
+        errores = " ".join(r.json()["errores"])
+        for texto in ("CUIT", "Punto de venta 2", "Lista de precios 1", "saldos iniciales de clientes necesita también la planilla de clientes"):
+            self.assertIn(texto, errores)
+
+    def test_sin_punto_de_venta_queda_como_gestion_pendiente(self):
+        self.entrar("taller@ejemplo.com.ar", plan="plus")
+        d = datos_plus(arca={"pv": "no", "puntos": []}, inicio={"modo": "cero"}, listas={"quiere": "no", "lista": []})
+        self.guardar(d, 0)
+        self.assertEqual(self.pedir("POST", "enviar/", {"version": 1}).status_code, 200)
+        cuerpo = next(m for m in mail.outbox if "Nueva solicitud" in m.subject).body
+        self.assertIn("No, necesita ayuda para configurarlo", cuerpo)
+        self.assertIn("Crear el punto de venta", cuerpo)
+
+    def test_el_basico_no_pide_datos_del_plus(self):
+        self.entrar("taller@ejemplo.com.ar", plan="basico")
+        self.guardar(datos_completos(), 0)
+        self.subir("importacion_clientes", xlsx(), "clientes.xlsx")
+        self.subir("importacion_matafuegos", xlsx(), "matafuegos.xlsx")
+        self.assertEqual(self.pedir("POST", "enviar/", {"version": 1}).status_code, 200)
+        cuerpo = next(m for m in mail.outbox if "Nueva solicitud" in m.subject).body
+        self.assertNotIn("ARCA", cuerpo)
+        self.assertNotIn("Saldos iniciales", cuerpo)
+
+    @override_settings(DEBUG=True)
+    def test_paginas_por_plan_en_desarrollo(self):
+        for url in ("/bienvenida/basico/", "/bienvenida/plus/", "/bienvenida/"):
+            self.assertContains(self.client.get(url), "bv-paso", msg_prefix=url)
+        self.assertEqual(self.client.get("/bienvenida/oro/").status_code, 404)
+        self.assertEqual(self.client.get("/dev/bienvenida/plus/").status_code, 302)

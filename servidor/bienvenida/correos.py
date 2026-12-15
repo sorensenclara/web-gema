@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from . import configuracion as conf
 from .models import Enlace, Solicitud, nuevo_token
+from .productos import importaciones
 from .productos import producto as get_producto
 
 log = logging.getLogger("bienvenida")
@@ -75,8 +76,10 @@ def resumen(s):
     for clave, nombre in p["numeracion"]:
         n = num.get(clave) or {}
         filas_num.append({"tipo": nombre, "prefijo": n.get("prefijo") or "—", "inicio": n.get("inicio", ""), "fin": n.get("fin", ""), "actual": n.get("actual", "")})
+    plus = s.plan == "plus"
+    imps = importaciones(p, s.plan)
     carga = []
-    for clave, titulo, _z in p["importaciones"]:
+    for clave, titulo, _z, grupo in imps:
         a = archivos.get(f"importacion_{clave}")
         if a:
             estado = "Archivo recibido"
@@ -84,7 +87,7 @@ def resumen(s):
             estado = "Seleccionado, sin archivo"
         else:
             estado = "Sin archivo"
-        carga.append({"titulo": titulo, "estado": estado, "recibido": bool(a)})
+        carga.append({"titulo": titulo, "estado": estado, "recibido": bool(a), "grupo": grupo if plus else ""})
     us = d.get("usuarios") or {}
     lista = [u for u in (us.get("lista") or []) if isinstance(u, dict)] if us.get("quiere") == "si" else []
     campo_pu = (p.get("planilla_usuarios") or ("", ""))[0]
@@ -101,7 +104,7 @@ def resumen(s):
     lista_archivos = []
     if logo:
         lista_archivos.append(logo["nombre"])
-    for clave, _t, _z in p["importaciones"]:
+    for clave, _t, _z, _g in imps:
         a = archivos.get(f"importacion_{clave}")
         if a:
             lista_archivos.append(a["nombre"])
@@ -114,12 +117,15 @@ def resumen(s):
     if planilla_usuarios:
         partes.append("planilla de usuarios adjunta")
     usuarios_resumen = (" + ".join(partes)).capitalize() if partes else "Solo administrador principal"
+    plus_ctx = _resumen_plus(d, archivos, importar, modo) if plus else {}
     return {
+        **plus_ctx, "es_plus": plus, "plan_titulo": f"{p['nombre']} {p['planes'].get(s.plan, s.plan)}".upper(),
         # Filas listas para las tablas del correo interno
         "filas_empresa": [("Razón social", emp.get("nombre", "")), ("Número de recargador", emp.get("habilitacion", "")),
                           ("Correo de contacto", s.email), ("Logo", "Archivo adjunto disponible" if logo else "Sin logo")],
         "filas_admin": [("Nombre de usuario", adm.get("usuario", "")), ("Correo electrónico", adm.get("email", ""))],
-        "filas_carga": [("Modalidad", modalidad)] + [(c["titulo"], c["estado"]) for c in carga] + [("Usuarios adicionales", usuarios_resumen)],
+        "filas_carga": [("Modalidad", modalidad)] + [(f"{c['grupo']} › {c['titulo']}" if c["grupo"] else c["titulo"], c["estado"]) for c in carga]
+        + [("Usuarios adicionales", usuarios_resumen)],
         "encabezados_num": ["Tipo", "Prefijo", "Inicio", "Fin", "Actual"],
         "s": s, "referencia": s.referencia, "fecha_envio": _fecha(s.enviada), "plan": p["planes"].get(s.plan, s.plan),
         "empresa": emp.get("nombre", ""), "habilitacion": emp.get("habilitacion", ""), "email_contacto": s.email,
@@ -129,6 +135,54 @@ def resumen(s):
         "usuarios": usuarios, "usuarios_resumen": usuarios_resumen, "planilla_usuarios": bool(planilla_usuarios),
         "archivos": lista_archivos, "observaciones": (d.get("observaciones") or "").strip(),
         "archivos_eliminados": bool(s.archivos_eliminados),
+    }
+
+
+def _fecha_iso(v):
+    try:
+        a, m, d = str(v or "").split("-")
+        return f"{d}/{m}/{a}"
+    except ValueError:
+        return v or ""
+
+
+def _si_no(v):
+    return {"si": "Sí", "no": "No"}.get(v, "—")
+
+
+def _resumen_plus(d, archivos, importar, modo):
+    """Secciones del Plan Plus: información fiscal, facturación electrónica (ARCA), listas de precios y almacenes."""
+    emp = d.get("empresa") or {}
+    arca = d.get("arca") or {}
+    puntos = [{"numero": x.get("numero", ""), "nombre": x.get("nombre", ""), "factura_ot": _si_no(x.get("factura_ot"))}
+              for x in (arca.get("puntos") or []) if isinstance(x, dict)] if arca.get("pv") == "si" else []
+    # Gestiones con ARCA que quedan pendientes después del envío (la facturación no está habilitada hasta completarlas)
+    pendientes_arca = []
+    if arca.get("pv") == "no":
+        pendientes_arca.append("Crear el punto de venta de factura electrónica por web service: el cliente pidió ayuda para configurarlo.")
+    pendientes_arca += [
+        "Certificado digital: GENEOS genera el pedido (.csr) con el CUIT y la razón social y se lo envía al cliente.",
+        "El cliente lo da de alta en ARCA (Administración de Certificados Digitales) y devuelve el certificado (.crt).",
+        "El cliente autoriza el servicio «Facturación electrónica» para ese certificado (Administrador de Relaciones de Clave Fiscal).",
+    ]
+    listas = d.get("listas") or {}
+    filas_listas = [{"nombre": x.get("nombre", ""), "tipo": {"recargo": "Recargo", "descuento": "Descuento"}.get(x.get("tipo"), "—"),
+                     "porcentaje": str(x.get("porcentaje", "")).replace(".", ",")}
+                    for x in (listas.get("lista") or []) if isinstance(x, dict)] if listas.get("quiere") == "si" else []
+    planilla_almacenes = bool(modo == "importar" and (importar.get("almacenes") or archivos.get("importacion_almacenes")))
+    almacenes = [{"nombre": x.get("nombre", ""), "ubicacion": x.get("ubicacion") or "—", "principal": _si_no(x.get("principal"))}
+                 for x in ((d.get("almacenes") or {}).get("lista") or []) if isinstance(x, dict)]
+    return {
+        "filas_fiscal": [("CUIT", emp.get("cuit", "")), ("Condición frente al IVA", emp.get("iva", "")),
+                         ("Ingresos Brutos", emp.get("iibb", "")), ("Domicilio fiscal", emp.get("domicilio_fiscal", "")),
+                         ("Inicio de actividades", _fecha_iso(emp.get("inicio_actividades")))],
+        "arca_pv": {"si": "Sí, ya tiene punto de venta", "no": "No, necesita ayuda para configurarlo"}.get(arca.get("pv"), "—"),
+        "puntos_venta": puntos, "pendientes_arca": pendientes_arca,
+        "listas_resumen": ("Sí" if filas_listas else "No, solo la lista general") if listas.get("quiere") in ("si", "no") else "No informado",
+        "listas": filas_listas,
+        "almacenes": almacenes,
+        "almacenes_resumen": (f"{len(almacenes)} cargado{'s' if len(almacenes) != 1 else ''} en el formulario" if almacenes else "Ninguno cargado en el formulario")
+        + (" + planilla Almacenes y stock" if planilla_almacenes else ""),
     }
 
 
@@ -156,7 +210,7 @@ def enviar_interno(s):
     token = crear_enlace_descarga(s)
     ctx = dict(_base_ctx(s.producto), **resumen(s), url_zip=url_descarga(s, token) if s.archivos else "", dias_descarga=conf.DESCARGA_DIAS())
     demo = "[DEMO] " if s.es_demo else ""
-    _enviar(f"{demo}[{p['nombre']}] Nueva solicitud de alta — {s.empresa or s.email}", "interno", ctx, para, responder_a=[s.email])
+    _enviar(f"{demo}[{ctx['plan_titulo']}] Nueva solicitud de alta — {s.empresa or s.email}", "interno", ctx, para, responder_a=[s.email])
 
 
 def enviar_cliente(s):

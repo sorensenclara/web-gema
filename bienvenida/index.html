@@ -9,16 +9,16 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="same-origin">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="../favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&amp;display=swap">
   <!-- Base visual del sitio (tipografía y reset) -->
-  <link rel="stylesheet" href="../assets/css/styles.css">
-  <link rel="stylesheet" href="assets/bienvenida.css?v=3">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="/bienvenida/assets/bienvenida.css?v=4">
   <!-- Dirección de la API (servidor/ de esta misma web, mismo dominio). En la computadora la reemplaza el servidor de desarrollo. -->
-  <script src="assets/entorno.js?v=3"></script>
+  <script src="/bienvenida/assets/entorno.js?v=4"></script>
 </head>
 <body class="bv">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -60,13 +60,19 @@
       <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="i-salir" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
       <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-fiscal" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 12h6M9 16h3"/><path d="M15.5 16.5l1 1 2-2"/></symbol>
+      <symbol id="i-factura" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+      <symbol id="i-saldo" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/><path d="M16 15h1"/></symbol>
+      <symbol id="i-deposito" viewBox="0 0 24 24"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-8h10v8"/><path d="M7 17h10"/></symbol>
+      <symbol id="i-camion" viewBox="0 0 24 24"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+      <symbol id="i-precio" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><path d="M8.5 10.5c0-1 .8-1.5 1.7-1.5s1.8.5 1.8 1.3c0 1.7-3.5 1-3.5 2.9 0 .8.8 1.3 1.8 1.3s1.7-.5 1.7-1.5M10 8v1M10 14.5v1"/></symbol>
       <symbol id="i-enlace-off" viewBox="0 0 24 24"><path d="M9 15l6-6"/><path d="M11 6l.5-.5a5 5 0 0 1 7 7l-.5.5M13 18l-.5.5a5 5 0 0 1-7-7l.5-.5"/><path d="M3 3l18 18"/></symbol>
     </defs>
   </svg>
 
   <header class="bv-header">
     <div class="bv-contenedor bv-header-inner">
-      <span class="bv-marca"><img src="../assets/img/recursos/gema-logotipo.svg" alt="GEMA" width="340" height="95"></span>
+      <span class="bv-marca"><img src="/assets/img/recursos/gema-logotipo.svg" alt="GEMA" width="340" height="95"></span>
       <div class="bv-header-acciones">
         <p class="bv-guardado" id="indicador-guardado" role="status" aria-live="polite" hidden></p>
         <a class="bv-ayuda-link" id="enlace-ayuda" href="https://wa.me/5492494521418" target="_blank" rel="noopener">
@@ -153,6 +159,7 @@
       <div class="bv-tarjeta bv-recuperacion">
         <h1>¡Qué bueno tenerte de vuelta!</h1>
         <p class="bv-muted">Guardamos tu información para que puedas continuar donde la dejaste.</p>
+        <p class="bv-aviso bv-aviso-plan" id="rec-aviso-plan" hidden><svg class="bv-ico" aria-hidden="true"><use href="#i-info"/></svg><span id="rec-aviso-plan-texto"></span></p>
         <p class="bv-nota" id="rec-reabierta" hidden><svg class="bv-ico" aria-hidden="true"><use href="#i-info"/></svg><span>Reabrimos tu solicitud para que puedas revisar o completar la información. Cuando termines, volvé a enviarla.</span></p>
         <div class="bv-rec-empresa">
           <strong id="rec-empresa" hidden></strong>
@@ -173,6 +180,7 @@
     <section class="bv-pantalla bv-hero" id="p-bienvenida" data-pantalla hidden>
       <div class="bv-contenedor bv-hero-grid">
         <div class="bv-hero-texto">
+          <p class="bv-etiqueta-plan bv-etiqueta-plan-hero" data-plan>Plan Básico</p>
           <h1>¡Te damos la bienvenida a GEMA!</h1>
           <p class="bv-hero-sub">Configuremos juntos tu taller.</p>
           <p>Estamos felices de acompañarte en la digitalización de tu taller. Para comenzar, necesitamos conocer algunos datos de tu empresa y saber cómo preferís empezar a trabajar con GEMA.</p>
@@ -195,8 +203,8 @@
         </div>
         <figure class="bv-hero-imagen">
           <picture>
-            <source media="(max-width: 900px)" srcset="../assets/img/gema/gema-hero-900.webp">
-            <img src="../assets/img/gema/gema-hero-1920.webp" alt="GEMA funcionando en computadora, tablet y celular en un taller de matafuegos" width="1920" height="1123">
+            <source media="(max-width: 900px)" srcset="/assets/img/gema/gema-hero-900.webp">
+            <img src="/assets/img/gema/gema-hero-1920.webp" alt="GEMA funcionando en computadora, tablet y celular en un taller de matafuegos" width="1920" height="1123">
           </picture>
         </figure>
       </div>
@@ -205,6 +213,8 @@
     <!-- ===== Flujo de configuración ===== -->
     <section class="bv-pantalla" id="p-flujo" data-pantalla hidden>
       <div class="bv-contenedor bv-flujo">
+
+        <p class="bv-aviso bv-aviso-plan" id="aviso-plan" hidden><svg class="bv-ico" aria-hidden="true"><use href="#i-info"/></svg><span id="aviso-plan-texto"></span></p>
 
         <nav class="bv-stepper" aria-label="Pasos de la configuración">
           <ol id="stepper">
@@ -222,7 +232,7 @@
         <form class="bv-paso" id="paso-1" data-paso="1" novalidate hidden>
           <header class="bv-paso-cab">
             <h1 tabindex="-1">Comencemos con tu empresa</h1>
-            <p>Necesitamos algunos datos para crear tu cuenta y configurar GEMA según las necesidades de tu taller.</p>
+            <p>Necesitamos algunos datos para crear tu cuenta<span data-solo-plan="plus" hidden>, habilitar la facturación electrónica</span> y configurar GEMA según las necesidades de tu taller.</p>
             <p class="bv-chico bv-muted"><span class="bv-req" aria-hidden="true">*</span> Campo obligatorio</p>
           </header>
 
@@ -244,6 +254,38 @@
               <span class="bv-label" id="logo-label">Logo de la empresa <span class="bv-opcional">Opcional</span></span>
               <div class="bv-carga" data-carga="logo" data-tipo="logo" aria-labelledby="logo-label"></div>
               <p class="bv-ayuda-campo" data-ayuda-carga="logo">Subí el logo de tu empresa en buena calidad. Preferentemente en formato PNG con fondo transparente o JPG.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="bv-bloque" id="bloque-fiscal" data-solo-plan="plus" hidden>
+            <legend class="bv-bloque-cab"><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-fiscal"/></svg></span><span>Información fiscal</span></legend>
+            <p class="bv-bloque-intro">Con estos datos emitimos tus facturas electrónicas.</p>
+            <div class="bv-grid-2">
+              <div class="bv-campo">
+                <label for="empresa-cuit">CUIT <span class="bv-req" aria-hidden="true">*</span></label>
+                <input class="bv-input" id="empresa-cuit" data-campo="empresa.cuit" type="text" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="30-12345678-9" aria-describedby="empresa-cuit-error">
+                <p class="bv-error" id="empresa-cuit-error" hidden></p>
+              </div>
+              <div class="bv-campo">
+                <label for="empresa-iva">Condición frente al IVA <span class="bv-req" aria-hidden="true">*</span></label>
+                <select class="bv-input" id="empresa-iva" data-campo="empresa.iva" aria-describedby="empresa-iva-error"><option value="">Elegí una opción</option></select>
+                <p class="bv-error" id="empresa-iva-error" hidden></p>
+              </div>
+              <div class="bv-campo">
+                <label for="empresa-iibb">Número de Ingresos Brutos <span class="bv-req" aria-hidden="true">*</span></label>
+                <input class="bv-input" id="empresa-iibb" data-campo="empresa.iibb" type="text" autocomplete="off" maxlength="30" aria-describedby="empresa-iibb-error">
+                <p class="bv-error" id="empresa-iibb-error" hidden></p>
+              </div>
+              <div class="bv-campo">
+                <label for="empresa-inicio">Fecha de inicio de actividades <span class="bv-req" aria-hidden="true">*</span></label>
+                <input class="bv-input" id="empresa-inicio" data-campo="empresa.inicio_actividades" type="date" aria-describedby="empresa-inicio-error">
+                <p class="bv-error" id="empresa-inicio-error" hidden></p>
+              </div>
+              <div class="bv-campo bv-campo-ancho">
+                <label for="empresa-domicilio">Domicilio fiscal <span class="bv-req" aria-hidden="true">*</span></label>
+                <input class="bv-input" id="empresa-domicilio" data-campo="empresa.domicilio_fiscal" type="text" autocomplete="street-address" maxlength="200" placeholder="Calle, número, localidad y provincia" aria-describedby="empresa-domicilio-error">
+                <p class="bv-error" id="empresa-domicilio-error" hidden></p>
+              </div>
             </div>
           </fieldset>
 
@@ -271,6 +313,38 @@
                 <p class="bv-error" id="admin-email-error" hidden></p>
               </div>
             </div>
+          </fieldset>
+
+          <fieldset class="bv-bloque" id="bloque-arca" data-solo-plan="plus" hidden>
+            <legend class="bv-bloque-cab"><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-factura"/></svg></span><span>Facturación electrónica con ARCA</span></legend>
+            <p class="bv-bloque-intro">GEMA emite las facturas con CAE directamente en ARCA. Para eso necesitamos tus puntos de venta y un certificado digital.</p>
+            <div class="bv-campo">
+              <span class="bv-label" id="arca-pv-l">¿Ya tenés un punto de venta habilitado para facturación electrónica por web service? <span class="bv-req" aria-hidden="true">*</span></span>
+              <div class="bv-radios" role="radiogroup" aria-labelledby="arca-pv-l">
+                <label class="bv-radio"><input type="radio" name="arca-pv" value="si" data-campo="arca.pv"><span>Sí, ya tengo un punto de venta.</span></label>
+                <label class="bv-radio"><input type="radio" name="arca-pv" value="no" data-campo="arca.pv"><span>No, necesito ayuda para configurarlo.</span></label>
+              </div>
+              <p class="bv-error" id="arca-pv-error" hidden></p>
+            </div>
+            <div class="bv-desplegable" id="arca-si" hidden>
+              <p class="bv-ayuda-campo bv-ayuda-arriba">Indicá los puntos de venta de <strong>factura electrónica por web service</strong> dados de alta en ARCA.</p>
+              <div class="bv-filas" data-filas="arca.puntos"></div>
+              <button class="bv-btn bv-btn-secundario" type="button" data-agregar-fila="arca.puntos"><svg class="bv-ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Agregar punto de venta</span></button>
+            </div>
+            <p class="bv-nota" id="arca-no" hidden><svg class="bv-ico" aria-hidden="true"><use href="#i-acompanamiento"/></svg><span>No te preocupes: el equipo de GENEOS te va a acompañar para crear el punto de venta en ARCA. Podés seguir con el formulario.</span></p>
+            <details class="bv-detalle" id="arca-certificado">
+              <summary><svg class="bv-ico" aria-hidden="true"><use href="#i-candado"/></svg><span>¿Cómo se gestiona el certificado digital?</span><svg class="bv-ico bv-detalle-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+              <div class="bv-detalle-cuerpo">
+                <p>Para facturar desde GEMA hace falta un certificado digital de ARCA. Lo coordinamos con vos <strong>después de que envíes este formulario</strong>, así que no tenés que hacer nada ahora:</p>
+                <ol class="bv-pasos-lista">
+                  <li>Nosotros generamos el pedido de certificado (archivo <strong>.csr</strong>) con tu CUIT y razón social, y te lo enviamos.</li>
+                  <li>Con tu clave fiscal, lo das de alta en ARCA, en <strong>Administración de Certificados Digitales</strong>.</li>
+                  <li>Nos enviás el certificado (archivo <strong>.crt</strong>) que te devuelve ARCA.</li>
+                  <li>Autorizás el servicio <strong>Facturación electrónica</strong> para ese certificado en el <strong>Administrador de Relaciones de Clave Fiscal</strong>.</li>
+                </ol>
+                <p class="bv-nota"><svg class="bv-ico" aria-hidden="true"><use href="#i-candado"/></svg><span><strong>Nunca te vamos a pedir tu clave fiscal ni claves privadas.</strong> La facturación electrónica queda habilitada recién cuando el certificado esté autorizado.</span></p>
+              </div>
+            </details>
           </fieldset>
 
           <div class="bv-acciones-paso">
@@ -316,6 +390,32 @@
             </div>
             <p class="bv-aviso"><svg class="bv-ico" aria-hidden="true"><use href="#i-alerta"/></svg><span><strong>Importante:</strong> respetá los nombres, el orden y la estructura de las columnas de las planillas modelo para que podamos importar correctamente tu información.</span></p>
             <div class="bv-acordeones" id="importaciones"></div>
+          </div>
+
+          <div class="bv-bloque" id="seccion-comercial" data-solo-plan="plus" hidden>
+            <div class="bv-bloque-cab bv-bloque-cab-h2"><span class="bv-ico-caja"><svg class="bv-ico" aria-hidden="true"><use href="#i-precio"/></svg></span><h2>Listas de precios y depósitos</h2></div>
+            <p class="bv-bloque-intro">Podés completarlo aunque empieces desde cero.</p>
+            <div class="bv-campo" id="bloque-listas">
+              <span class="bv-label" id="listas-l">¿Utilizás más de una lista de precios?</span>
+              <p class="bv-ayuda-campo bv-ayuda-arriba">Por ejemplo, Mayorista o Consorcios, calculadas con un recargo o un descuento sobre la lista general.</p>
+              <div class="bv-radios bv-radios-linea" role="radiogroup" aria-labelledby="listas-l">
+                <label class="bv-radio"><input type="radio" name="listas-quiere" value="no" data-campo="listas.quiere"><span>No, uso solo la lista general.</span></label>
+                <label class="bv-radio"><input type="radio" name="listas-quiere" value="si" data-campo="listas.quiere"><span>Sí, uso más de una.</span></label>
+              </div>
+              <div class="bv-desplegable" id="listas-panel" hidden>
+                <div class="bv-filas" data-filas="listas.lista"></div>
+                <button class="bv-btn bv-btn-secundario" type="button" data-agregar-fila="listas.lista"><svg class="bv-ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Agregar lista de precios</span></button>
+              </div>
+              <p class="bv-error" id="listas-error" hidden></p>
+            </div>
+            <div class="bv-campo bv-separado" id="bloque-almacenes">
+              <span class="bv-label">Almacenes y depósitos <span class="bv-opcional">Opcional</span></span>
+              <p class="bv-ayuda-campo bv-ayuda-arriba" id="almacenes-ayuda">Indicá dónde guardás tu mercadería. Si tenés uno solo, cargalo como principal.</p>
+              <p class="bv-nota" id="almacenes-planilla" hidden><svg class="bv-ico" aria-hidden="true"><use href="#i-check"/></svg><span>Vas a enviar los almacenes en la planilla <strong>Almacenes y stock inicial</strong>: no hace falta cargarlos también acá.</span></p>
+              <div class="bv-filas" data-filas="almacenes.lista"></div>
+              <button class="bv-btn bv-btn-secundario" type="button" data-agregar-fila="almacenes.lista"><svg class="bv-ico" aria-hidden="true"><use href="#i-mas"/></svg><span>Agregar almacén</span></button>
+              <p class="bv-error" id="almacenes-error" hidden></p>
+            </div>
           </div>
 
           <div class="bv-bloque bv-bloque-usuarios" id="seccion-usuarios">
@@ -383,7 +483,7 @@
         <p>Podés continuar con la configuración de tu taller cuando quieras.</p>
         <p>Solo tenés que volver a ingresar a la página de bienvenida con el mismo correo electrónico.</p>
         <div class="bv-acciones-centro">
-          <a class="bv-btn bv-btn-secundario" href="./" id="btn-volver-inicio"><span>Volver al inicio</span></a>
+          <a class="bv-btn bv-btn-secundario" href="/bienvenida/" id="btn-volver-inicio"><span>Volver al inicio</span></a>
         </div>
       </div>
     </section>
@@ -417,7 +517,7 @@
 
   <footer class="bv-footer">
     <div class="bv-contenedor bv-footer-inner">
-      <a href="https://geneos.coop.ar/" class="bv-footer-logo"><img src="../assets/img/marca/geneos-logo-blanco.svg" alt="GENEOS, cooperativa de software" width="160" height="51" loading="lazy"></a>
+      <a href="https://geneos.coop.ar/" class="bv-footer-logo"><img src="/assets/img/marca/geneos-logo-blanco.svg" alt="GENEOS, cooperativa de software" width="160" height="51" loading="lazy"></a>
       <p>GEMA es un producto de la Cooperativa GENEOS Ltda. · Software libre hecho en Tandil, Argentina</p>
     </div>
   </footer>
@@ -447,8 +547,8 @@
     </div>
   </template>
 
-  <script src="assets/producto-gema.js?v=3"></script>
-  <script src="assets/api.js?v=3"></script>
-  <script src="assets/app.js?v=3"></script>
+  <script src="/bienvenida/assets/producto-gema.js?v=4"></script>
+  <script src="/bienvenida/assets/api.js?v=4"></script>
+  <script src="/bienvenida/assets/app.js?v=4"></script>
 </body>
 </html>

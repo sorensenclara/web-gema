@@ -15,6 +15,10 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
   {% include "bienvenida/correo/_seccion.html" with titulo="Datos de la empresa" %}
   <tr><td>{% include "bienvenida/correo/_filas.html" with filas=filas_empresa %}</td></tr>
+  {% if es_plus %}
+  {% include "bienvenida/correo/_seccion.html" with titulo="Información fiscal" %}
+  <tr><td>{% include "bienvenida/correo/_filas.html" with filas=filas_fiscal %}</td></tr>
+  {% endif %}
   {% include "bienvenida/correo/_seccion.html" with titulo="Numeración de obleas y tarjetas" %}
   <tr><td>
     <table role="presentation" class="tabla-num" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:10px;border-collapse:separate;font-size:15px;">
@@ -30,8 +34,36 @@
   </td></tr>
   {% include "bienvenida/correo/_seccion.html" with titulo="Administrador principal" %}
   <tr><td>{% include "bienvenida/correo/_filas.html" with filas=filas_admin %}</td></tr>
+  {% if es_plus %}
+  {% include "bienvenida/correo/_seccion.html" with titulo="Facturación electrónica (ARCA)" %}
+  <tr><td>
+    <p style="margin:0 0 10px;font-size:15px;"><strong style="color:#0f2f5c;">Punto de venta por web service:</strong> {{ arca_pv }}</p>
+    {% if puntos_venta %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:10px;border-collapse:separate;font-size:15px;">
+      <tr style="background:#f3f4f6;"><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">Punto de venta</th><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">Nombre o uso</th><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">¿Factura órdenes de trabajo?</th></tr>
+      {% for pv in puntos_venta %}<tr><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;font-family:Consolas,Menlo,monospace;font-weight:700;">{{ pv.numero }}</td><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ pv.nombre }}</td><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ pv.factura_ot }}</td></tr>{% endfor %}
+    </table>{% endif %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;border:1px solid #f6c9a8;border-radius:10px;background:#fff7f1;">
+      <tr><td style="padding:12px 16px;font-size:14px;line-height:1.6;color:#3d4556;">
+        <strong style="color:#b3470b;">Gestiones pendientes con ARCA</strong> (la facturación electrónica no está habilitada hasta completarlas):
+        <ul style="margin:6px 0 0;padding-left:20px;">{% for g in pendientes_arca %}<li>{{ g }}</li>{% endfor %}</ul>
+      </td></tr>
+    </table>
+  </td></tr>
+  {% endif %}
   {% include "bienvenida/correo/_seccion.html" with titulo="Carga inicial" %}
   <tr><td>{% include "bienvenida/correo/_filas.html" with filas=filas_carga %}</td></tr>
+  {% if es_plus %}
+  {% include "bienvenida/correo/_seccion.html" with titulo="Listas de precios adicionales" %}
+  <tr><td>{% if listas %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:10px;border-collapse:separate;font-size:15px;">
+      <tr style="background:#f3f4f6;"><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">Lista</th><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">Ajuste</th><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">Porcentaje sobre la lista general</th></tr>
+      {% for l in listas %}<tr><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ l.nombre }}</td><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ l.tipo }}</td><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ l.porcentaje }} %</td></tr>{% endfor %}
+    </table>{% else %}<p style="margin:0;color:#545b6b;">{{ listas_resumen }}</p>{% endif %}</td></tr>
+  {% include "bienvenida/correo/_seccion.html" with titulo="Almacenes y depósitos" %}
+  <tr><td>{% if almacenes %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:10px;border-collapse:separate;font-size:15px;">
+      <tr style="background:#f3f4f6;"><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">Almacén o depósito</th><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">Ubicación</th><th align="left" style="padding:8px 10px;font-size:13px;font-weight:600;color:#545b6b;">¿Principal?</th></tr>
+      {% for a in almacenes %}<tr><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ a.nombre }}</td><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ a.ubicacion }}</td><td style="padding:8px 10px;border-top:1px solid #eef0f3;color:#0f2f5c;">{{ a.principal }}</td></tr>{% endfor %}
+    </table>{% endif %}<p style="margin:{% if almacenes %}8px{% else %}0{% endif %} 0 0;color:#545b6b;font-size:14px;">{{ almacenes_resumen }}</p></td></tr>
+  {% endif %}
   {% if usuarios %}
   {% include "bienvenida/correo/_seccion.html" with titulo="Usuarios adicionales" %}
   {% for u in usuarios %}<tr><td style="padding:0 0 10px;">

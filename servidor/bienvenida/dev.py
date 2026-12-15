@@ -19,6 +19,7 @@ from . import configuracion as conf
 from .correo_dev import carpeta
 
 SITIO = Path(settings.SITIO_DIR)
+PLANES = ("basico", "plus")
 DEMO = Path(settings.BASE_DIR) / "dev" / "demo"
 
 
@@ -46,6 +47,15 @@ def _archivo(f):
     return r
 
 
+def plan_dev(request, plan):
+    """/dev/bienvenida/basico/ y /dev/bienvenida/plus/: atajos a la página de cada plan."""
+    _solo_dev()
+    if plan not in PLANES:
+        raise Http404()
+    from django.shortcuts import redirect
+    return redirect(f"/bienvenida/{plan}/")
+
+
 def sitio(request, ruta=""):
     """Sirve la web de GEMA desde la carpeta, como la verá el cliente. Nunca la carpeta servidor/ ni archivos ocultos."""
     _solo_dev()
@@ -57,6 +67,9 @@ def sitio(request, ruta=""):
         return HttpResponse(js, content_type="text/javascript; charset=utf-8")
     if partes[:2] == ["bienvenida", "demo"]:
         f = _dentro(DEMO, "/".join(partes[2:]))
+    elif len(partes) == 2 and partes[0] == "bienvenida" and partes[1] in PLANES:
+        # Enlaces fijos por plan: la misma página (en el servidor, la misma regla en nginx)
+        f = SITIO / "bienvenida" / "index.html"
     else:
         f = _dentro(SITIO, ruta)
     if f.is_dir():
@@ -117,18 +130,21 @@ ESCENARIOS = [
         ("acceso", "Acceso mediante el enlace (magic link)"), ("enlace-vencido", "Enlace vencido"), ("enlace-usado", "Enlace utilizado"),
         ("sesion-vencida", "Sesión vencida"), ("recuperacion", "Recuperación de progreso")]),
     ("Formulario", [
-        ("paso1", "Paso 1 · Datos de tu empresa"), ("paso2-cero", "Paso 2 · Empezar desde cero"), ("paso2-importar", "Paso 2 · Importar mis datos"),
-        ("paso2-usuarios", "Paso 2 · Usuarios adicionales"), ("paso3-completo", "Paso 3 · Confirmación con todos los datos"),
+        ("paso1", "Paso 1 · Datos de tu empresa"), ("paso1-arca-no", "Paso 1 · Sin punto de venta (Plus)"), ("paso2-cero", "Paso 2 · Empezar desde cero"), ("paso2-importar", "Paso 2 · Importar mis datos"),
+        ("paso2-usuarios", "Paso 2 · Usuarios adicionales"), ("paso2-precios", "Paso 2 · Listas de precios y almacenes (Plus)"), ("paso3-completo", "Paso 3 · Confirmación con todos los datos"),
         ("paso3-sin-archivos", "Paso 3 · Confirmación sin importación de archivos"), ("salida", "Guardar y salir"),
-        ("exito", "Confirmación final"), ("enviada", "Solicitud previamente enviada")]),
+        ("exito", "Confirmación final"), ("enviada", "Solicitud previamente enviada"),
+        ("otro-plan", "Solicitud de un plan entrando desde el enlace del otro")]),
 ]
+# Escenarios que solo existen en el Plan Plus
+SOLO_PLUS = {"paso1-arca-no", "paso2-precios"}
 CORREOS = [("acceso", "Correo de acceso (magic link)"), ("cliente", "Confirmación al cliente"),
            ("interno", "Relevamiento completo para GENEOS"), ("interno-sin-archivos", "Relevamiento sin archivos (empezar desde cero)"),
            ("descarga", "Renovación del enlace de descarga")]
 DESCARGAS = [("normal", "Descarga del ZIP"), ("vencido", "Enlace de descarga vencido"), ("renovado", "Renovación pedida")]
 
 
-def solicitud_ficticia(con_archivos=True):
+def solicitud_ficticia(con_archivos=True, plan="basico"):
     """Solicitud de ejemplo en memoria (no se guarda en la base)."""
     from django.utils import timezone
 
@@ -151,17 +167,36 @@ def solicitud_ficticia(con_archivos=True):
     archivos = {"logo": {"nombre": "logo-empresa.png", "tamano": 48213, "guardado": "logo.png"},
                 "importacion_clientes": {"nombre": "clientes.xlsx", "tamano": 182400, "guardado": "importacion_clientes.xlsx"},
                 "importacion_productos": {"nombre": "productos.xlsx", "tamano": 96300, "guardado": "importacion_productos.xlsx"}} if con_archivos else {}
-    return Solicitud(producto="gema", email="taller@matafuegostandil.com.ar", plan="basico", estado="enviada", datos=datos, paso=3,
+    if plan == "plus":
+        datos["empresa"].update({"cuit": "30-71563438-0", "iva": "Responsable Inscripto", "iibb": "901-123456-7",
+                                 "domicilio_fiscal": "Av. Colón 1234, Tandil, Buenos Aires", "inicio_actividades": "2015-03-01"})
+        datos["arca"] = {"pv": "si", "puntos": [{"numero": "2", "nombre": "Taller", "factura_ot": "si"},
+                                                {"numero": "3", "nombre": "Mostrador", "factura_ot": "no"}]} if con_archivos else {"pv": "no", "puntos": []}
+        datos["importar"].update({"saldos": con_archivos, "almacenes": False, "proveedores": con_archivos})
+        datos["listas"] = {"quiere": "si", "lista": [{"nombre": "Mayorista", "tipo": "descuento", "porcentaje": "12,5"},
+                                                      {"nombre": "Consorcios", "tipo": "recargo", "porcentaje": "8"}]} if con_archivos else {"quiere": "no", "lista": []}
+        datos["almacenes"] = {"lista": [{"nombre": "Depósito central", "ubicacion": "Av. Colón 1234", "principal": "si"},
+                                        {"nombre": "Camioneta de servicio", "ubicacion": "", "principal": "no"}] if con_archivos else []}
+        if con_archivos:
+            archivos.update({"importacion_saldos": {"nombre": "saldos.xlsx", "tamano": 22100, "guardado": "importacion_saldos.xlsx"},
+                             "importacion_proveedores": {"nombre": "proveedores.xlsx", "tamano": 31800, "guardado": "importacion_proveedores.xlsx"}})
+    return Solicitud(producto="gema", email="taller@matafuegostandil.com.ar", plan=plan, estado="enviada", datos=datos, paso=3,
                      archivos=archivos, referencia="GEMA-000123", enviada=timezone.now())
 
 
 def preview(request):
     _solo_dev()
     bloques = ""
+
+    def enlaces(k, base):
+        return " · ".join(f'<a href="{base.format(plan=pl)}">{nombre}</a>' for pl, nombre in (("basico", "Básico"), ("plus", "Plus"))
+                          if not (k in SOLO_PLUS and pl == "basico"))
     for titulo, items in ESCENARIOS:
-        bloques += f"<h2>{titulo}</h2><ul>" + "".join(f'<li><a href="/bienvenida/#vista={k}">{escape(t)}</a></li>' for k, t in items) + "</ul>"
+        bloques += f"<h2>{titulo}</h2><ul>" + "".join(
+            f'<li>{escape(t)}: {enlaces(k, "/bienvenida/{plan}/#vista=" + k)}</li>' for k, t in items) + "</ul>"
     bloques += "<h2>Correos electrónicos</h2><ul>" + "".join(
-        f'<li><a href="correo/{k}/">{escape(t)}</a> · <a href="correo/{k}/?formato=texto" class="n">texto</a></li>' for k, t in CORREOS) + "</ul>"
+        f'<li>{escape(t)}: ' + " · ".join(f'<a href="correo/{k}/?plan={pl}">{n}</a> (<a href="correo/{k}/?plan={pl}&amp;formato=texto" class="n">texto</a>)'
+                                          for pl, n in (("basico", "Básico"), ("plus", "Plus"))) + "</li>" for k, t in CORREOS) + "</ul>"
     bloques += "<h2>Descarga de archivos (equipo GENEOS)</h2><ul>" + "".join(
         f'<li><a href="descarga/{k}/">{escape(t)}</a></li>' for k, t in DESCARGAS) + \
         '<li><a href="zip/">Archivo ZIP de ejemplo</a> <span class="n">(resumen y logo ficticios; las planillas reales se incluyen con sus nombres)</span></li></ul>'
@@ -173,8 +208,10 @@ ul{{margin:0;padding-left:20px}}a{{color:#1455a0}}.n{{color:#545b6b;font-size:.9
 <p class="n">Solo en desarrollo. Datos ficticios: nada se guarda ni se envía. Para ver la versión celular, usá el modo responsive del navegador
 (Cmd + Opción + M en Firefox, o el ícono de dispositivo en las herramientas de desarrollo de Chrome y Safari).</p>
 <section>{bloques}</section>
-<section><h2>Circuito real en la computadora</h2><ul><li><a href="/bienvenida/">Página de bienvenida</a> (pedís un enlace y lo abrís desde el buzón)</li>
-<li><a href="/dev/correos/">Buzón de desarrollo</a></li><li><a href="/bienvenida/demo/">Demostración sin correo</a></li></ul></section></main>""")
+<section><h2>Circuito real en la computadora</h2><ul>
+<li>Página de bienvenida: <a href="/bienvenida/basico/">Plan Básico</a> · <a href="/bienvenida/plus/">Plan Plus</a> (pedís un enlace y lo abrís desde el buzón)</li>
+<li><a href="/dev/correos/">Buzón de desarrollo</a></li>
+<li>Demostración sin correo: <a href="/bienvenida/basico/#demo">Plan Básico</a> · <a href="/bienvenida/plus/#demo">Plan Plus</a></li></ul></section></main>""")
 
 
 def preview_correo(request, tipo):
@@ -182,7 +219,7 @@ def preview_correo(request, tipo):
     from django.template.loader import render_to_string
 
     from . import correos
-    s = solicitud_ficticia(con_archivos=tipo != "interno-sin-archivos")
+    s = solicitud_ficticia(con_archivos=tipo != "interno-sin-archivos", plan="plus" if request.GET.get("plan") == "plus" else "basico")
     base = correos._base_ctx("gema")
     url_zip = "/dev/bienvenida/preview/descarga/normal/"
     if tipo == "acceso":

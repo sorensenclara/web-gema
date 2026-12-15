@@ -21,7 +21,89 @@ def _email_ok(v):
         return False
 
 
-def errores_envio(datos, producto, archivos=None):
+RE_PV = re.compile(r"^\d{1,5}$")
+RE_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+RE_PORCENTAJE = re.compile(r"^\d{1,4}([.,]\d{1,2})?$")
+
+
+def cuit_valido(v):
+    """CUIT/CUIL: 11 dígitos con dígito verificador correcto (se aceptan guiones o espacios)."""
+    n = re.sub(r"[\s-]", "", str(v or ""))
+    if not re.fullmatch(r"\d{11}", n):
+        return False
+    suma = sum(int(a) * b for a, b in zip(n[:10], (5, 4, 3, 2, 7, 6, 5, 4, 3, 2)))
+    dv = 11 - suma % 11
+    dv = 0 if dv == 11 else dv
+    return dv != 10 and dv == int(n[10])
+
+
+def _filas(v, maximo=50):
+    return [f if isinstance(f, dict) else {} for f in (v if isinstance(v, list) else [])][:maximo]
+
+
+def errores_plus(d, producto, archivos):
+    """Datos propios del Plan Plus: información fiscal, facturación electrónica (ARCA), listas de precios y almacenes."""
+    from datetime import date
+    e = []
+    emp = d.get("empresa") or {}
+    if not cuit_valido(emp.get("cuit")):
+        e.append("El CUIT de la empresa no es válido (11 dígitos).")
+    if _txt(emp.get("iva")) not in producto["condiciones_iva"]:
+        e.append("Falta la condición frente al IVA.")
+    if not _txt(emp.get("iibb")):
+        e.append("Falta el número de Ingresos Brutos.")
+    if not _txt(emp.get("domicilio_fiscal")):
+        e.append("Falta el domicilio fiscal.")
+    f = _txt(emp.get("inicio_actividades"), 10)
+    try:
+        if not RE_FECHA.match(f) or date.fromisoformat(f) > date.today():
+            raise ValueError
+    except ValueError:
+        e.append("La fecha de inicio de actividades no es válida.")
+    arca = d.get("arca") or {}
+    if arca.get("pv") not in ("si", "no"):
+        e.append("Falta indicar si ya tenés un punto de venta para facturación electrónica.")
+    elif arca.get("pv") == "si":
+        puntos, vistos = _filas(arca.get("puntos")), set()
+        if not puntos:
+            e.append("Agregá al menos un punto de venta.")
+        for i, pv in enumerate(puntos, 1):
+            n = _txt(pv.get("numero"), 5)
+            if not RE_PV.match(n) or int(n) == 0 or int(n) in vistos:
+                e.append(f"Punto de venta {i}: el número no es válido o está repetido.")
+            else:
+                vistos.add(int(n))
+            if not _txt(pv.get("nombre")):
+                e.append(f"Punto de venta {i}: falta el nombre o uso.")
+            if pv.get("factura_ot") not in ("si", "no"):
+                e.append(f"Punto de venta {i}: indicá si se usa para facturar órdenes de trabajo.")
+    listas = d.get("listas") or {}
+    if listas.get("quiere") == "si":
+        filas = _filas(listas.get("lista"))
+        if not filas:
+            e.append("Indicaste que usás más de una lista de precios: agregá al menos una.")
+        for i, l in enumerate(filas, 1):
+            if not _txt(l.get("nombre")):
+                e.append(f"Lista de precios {i}: falta el nombre.")
+            if l.get("tipo") not in ("recargo", "descuento"):
+                e.append(f"Lista de precios {i}: elegí recargo o descuento.")
+            if not RE_PORCENTAJE.match(_txt(l.get("porcentaje"), 10)):
+                e.append(f"Lista de precios {i}: el porcentaje no es válido.")
+    for i, a in enumerate(_filas((d.get("almacenes") or {}).get("lista")), 1):
+        if not _txt(a.get("nombre")):
+            e.append(f"Almacén {i}: falta el nombre.")
+        if a.get("principal") not in ("si", "no"):
+            e.append(f"Almacén {i}: indicá si es el principal.")
+    # Saldos iniciales y matafuegos se vinculan con los clientes: necesitan la planilla de clientes
+    if (d.get("inicio") or {}).get("modo") == "importar":
+        clientes = archivos.get(f"importacion_{producto['importacion_clientes']}")
+        for clave, titulo, _z, _planes, _g in producto["importaciones"]:
+            if clave in producto.get("requieren_clientes", []) and archivos.get(f"importacion_{clave}") and not clientes:
+                e.append(f"La planilla de {titulo.lower()} necesita también la planilla de clientes.")
+    return e
+
+
+def errores_envio(datos, producto, archivos=None, plan=None):
     d = datos if isinstance(datos, dict) else {}
     archivos = archivos or {}
     e = []
@@ -78,4 +160,6 @@ def errores_envio(datos, producto, archivos=None):
                     e.append(f"Usuario {i}: un usuario externo no puede ser administrador.")
                 if u.get("tipo") == "interno" and _txt(u.get("rol")) not in producto["roles_internos"]:
                     e.append(f"Usuario {i}: falta el rol o no es válido.")
+    if plan == "plus":
+        e += errores_plus(d, producto, archivos)
     return e

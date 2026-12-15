@@ -51,9 +51,9 @@
 
     return {
       ApiError: ApiError,
-      pedirAcceso: function (email) { return pedir("POST", "acceso/", { email: email }); },
+      pedirAcceso: function (email, plan) { return pedir("POST", "acceso/", { email: email, plan: plan }); },
       validarAcceso: function (token) { return pedir("POST", "acceso/validar/", { token: token }); },
-      demo: function () { return pedir("POST", "demo/", {}); },
+      demo: function (plan) { return pedir("POST", "demo/", { plan: plan }); },
       sesion: function () { return pedir("GET", "sesion/"); },
       cerrarSesion: function () { return pedir("DELETE", "sesion/"); },
       guardar: function (datos, paso, version, forzar) {

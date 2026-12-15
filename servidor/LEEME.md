@@ -10,13 +10,25 @@ GENEOS vende → comparte gema.geneos.com.ar/bienvenida/ → el cliente ingresa 
 
 Puesta en producción (para Infraestructura): **[PRODUCCION.md](PRODUCCION.md)**.
 
+## Un enlace por plan
+
+| Plan | Enlace para compartir | Qué pide además del Básico |
+|---|---|---|
+| Básico | `gema.geneos.com.ar/bienvenida/basico/` | — |
+| Plus | `gema.geneos.com.ar/bienvenida/plus/` | Información fiscal, facturación electrónica con ARCA (puntos de venta y certificado), planillas de saldos iniciales, almacenes y stock y proveedores, listas de precios adicionales y almacenes |
+
+Los dos usan la misma página, los mismos tres pasos y el mismo circuito; el cliente no elige el plan. `/bienvenida/` sin plan
+funciona como el Básico. El plan se guarda en la solicitud cuando se crea (al verificar el correo) y no cambia después: si la
+misma persona entra desde el enlace del otro plan, sigue con su solicitud y la página le avisa que corresponde al plan
+original y que, para cambiarlo, escriba a GENEOS. El asunto del correo a GENEOS dice el plan: `[GEMA BÁSICO]` o `[GEMA PLUS]`.
+
 ## Dónde está cada parte
 
 Todo vive en el repositorio de la web de GEMA y se publica en el mismo dominio (`gema.geneos.com.ar`).
 
 | Parte | Carpeta | Qué hace |
 |---|---|---|
-| Página | `bienvenida/` | Bienvenida, acceso por correo, 3 pasos, resumen y confirmación. HTML, CSS y JavaScript fijos, como el resto de la web. |
+| Página | `bienvenida/` | Bienvenida, acceso por correo, 3 pasos, resumen y confirmación. HTML, CSS y JavaScript fijos, como el resto de la web. La misma página atiende `/bienvenida/basico/` y `/bienvenida/plus/`. |
 | Planillas modelo | `bienvenida/planillas/` | Planillas oficiales vacías (públicas): `/bienvenida/planillas/`. |
 | Servidor | `servidor/` | Programa Django chico: enlace de acceso, sesión, guardado, archivos, envío, correos y ZIP. Atiende solo `/api/bienvenida/` y `/bienvenida/descargas/`. **Nunca se publica como página.** |
 | Correos | `servidor/bienvenida/correos.py`, `servidor/bienvenida/templates/bienvenida/correo/` | Acceso, relevamiento para GENEOS, confirmación al cliente y renovación de descarga. HTML y texto. |
@@ -36,10 +48,11 @@ cd ~/Documents/gema-web/servidor && ./iniciar.sh
 La primera vez crea el entorno de Python (un par de minutos). Después abrí:
 
 - <http://localhost:8000/> la web de GEMA completa
-- <http://localhost:8000/bienvenida/> la bienvenida como la ve el cliente
-- <http://localhost:8000/dev/bienvenida/preview/> todas las pantallas, correos y descargas con datos ficticios
+- <http://localhost:8000/bienvenida/basico/> y <http://localhost:8000/bienvenida/plus/> la bienvenida de cada plan, como la ve el cliente
+  (también <http://localhost:8000/dev/bienvenida/basico/> y <http://localhost:8000/dev/bienvenida/plus/>)
+- <http://localhost:8000/dev/bienvenida/preview/> todas las pantallas, correos y descargas con datos ficticios, de los dos planes
 - <http://localhost:8000/dev/correos/> buzón de prueba (los correos nunca salen de la computadora)
-- <http://localhost:8000/bienvenida/demo/> demostración sin correo
+- <http://localhost:8000/bienvenida/basico/#demo> y <http://localhost:8000/bienvenida/plus/#demo> demostración sin correo
 
 Ctrl+C en la Terminal para cerrar.
 
@@ -72,13 +85,18 @@ puede pedir enlaces de descarga del ZIP. **En la computadora (`DEBUG=1`) los cor
 
 Las planillas oficiales (vacías) están en `bienvenida/planillas/`:
 
-| Archivo | Dónde se ofrece |
-|---|---|
-| `GEMA-Clientes.xlsx` | Paso 2 · Importar mis datos · Clientes |
-| `GEMA-Matafuegos.xlsx` | Paso 2 · Importar mis datos · Matafuegos |
-| `GEMA-Rubros-y-Marcas.xlsx` | Paso 2 · Importar mis datos · Rubros y marcas |
-| `GEMA-Usuarios.xlsx` | Paso 2 · Agregar más usuarios (opcional, para quien tiene muchos) |
-| `GEMA-Productos-y-Servicios.xlsx` | Paso 2 · Importar mis datos · Productos y servicios |
+| Archivo | Básico | Plus | Dónde se ofrece |
+|---|---|---|---|
+| `GEMA-Clientes.xlsx` | Sí | Sí | Paso 2 · Importar mis datos |
+| `GEMA-Saldos-Iniciales.xlsx` | — | Sí | Paso 2 · Importar mis datos (necesita la de clientes) |
+| `GEMA-Matafuegos.xlsx` | Sí | Sí | Paso 2 · Importar mis datos (en el Plus, necesita la de clientes) |
+| `GEMA-Rubros-y-Marcas.xlsx` | Sí | Sí | Paso 2 · Importar mis datos |
+| `GEMA-Productos-y-Servicios.xlsx` | Sí | Sí | Paso 2 · Importar mis datos |
+| `GEMA-Almacenes-y-Stock.xlsx` | — | Sí | Paso 2 · Importar mis datos (hojas Almacenes y Stock inicial) |
+| `GEMA-Proveedores.xlsx` | — | Sí | Paso 2 · Importar mis datos |
+| `GEMA-Usuarios.xlsx` | Sí | Sí | Paso 2 · Agregar más usuarios (opcional, para quien tiene muchos) |
+
+En el Plus las importaciones se agrupan en «Clientes y matafuegos», «Productos y servicios» y «Administración y stock».
 
 Tienen la identidad de GEMA (logo, naranja = obligatorio, azul = opcional, Titillium Web). El botón «Descargar planilla modelo»
 se activa solo cuando el archivo está en la carpeta (lo informa el servidor); si falta, dice «Planilla modelo en preparación».
@@ -131,11 +149,26 @@ No se inventaron reglas de negocio. Hasta confirmarlos, estos puntos quedan como
 1. **«Número actual»**: ¿último número usado o próximo a emitir? (`significadoActual` en `producto-gema.js`; hoy el texto es neutro).
 2. ~~Roles~~: confirmados (Admin de compañía, Operador y Cliente final, este último asociado por código de cliente).
 3. Permisos concretos de cada rol (el formulario solo registra el rol; no crea permisos en GEMA).
-4. ~~Planillas modelo~~: están las cinco.
+4. ~~Planillas modelo~~: están las ocho (cinco del Básico y tres más del Plus).
 5. Reglas de GEMA para nombres de usuario y numeración.
 6. Formatos y tamaños de planillas admitidos (hoy XLSX, XLS y CSV hasta 15 MB; logo PNG o JPG hasta 5 MB).
 7. Cómo identificar a un cliente del Plan Plus (hoy todas las solicitudes nuevas quedan como Plan Básico).
 8. Texto de privacidad o consentimiento para los datos que carga el cliente.
 9. Aprobación de los plazos de conservación.
+
+Plan Plus (decisiones abiertas):
+
+10. **Certificado digital**: el formulario se puede enviar sin haberlo gestionado; queda como «pendiente de coordinación con
+    GENEOS» y la página aclara que la facturación se habilita recién cuando esté autorizado. Confirmar que ese es el circuito.
+11. **Cliente asociado a un usuario externo**: la ficha Word pide la razón social; la planilla de usuarios y el formulario piden
+    el código de cliente (decisión ya tomada: código). Actualizar la ficha.
+12. **Stock inicial**: la ficha dice que va en la planilla de productos; la planilla de productos no tiene esa columna y existe la
+    planilla Almacenes y stock (hoja Stock inicial). El formulario usa la planilla Almacenes y stock.
+13. **Planilla de usuarios**: tiene menos datos que el formulario (no tiene «¿Es admin?» porque sale del rol). Sin cambios.
+14. **Almacén principal**: el formulario permite marcar más de uno como principal (no se inventó la regla). Confirmar si debe ser uno solo.
+15. **Condición frente al IVA de la empresa**: se usan las mismas opciones que las planillas (Responsable Inscripto, Monotributista,
+    Exento, Consumidor Final). Confirmar si «Consumidor Final» corresponde para un taller.
+16. **Datos fiscales obligatorios**: la ficha marca todo el paso 1 como obligatorio, incluido Ingresos Brutos. Confirmar.
+17. **Matafuegos sin la planilla de clientes**: en el Plus no se puede enviar; en el Básico solo se avisa (se mantuvo como estaba).
 
 Los datos de producto están en `servidor/bienvenida/productos.py` (servidor) y `bienvenida/assets/producto-gema.js` (página).

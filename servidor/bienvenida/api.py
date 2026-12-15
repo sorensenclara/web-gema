@@ -27,7 +27,7 @@ from . import archivos as arch
 from . import configuracion as conf
 from . import correos
 from .models import Enlace, Sesion, Solicitud, hash_token, nuevo_token
-from .productos import campos_archivo
+from .productos import campos_archivo, plan_valido
 from .productos import producto as get_producto
 from .validacion import errores_envio
 
@@ -183,8 +183,10 @@ def pedir_acceso(request, producto, p, _s):
         return _respuesta(request, {"mensaje": "Pediste varios enlaces seguidos. Revisá tu correo o probá más tarde.", "reenviar_en": falta}, 429)
     if Enlace.objects.filter(ip_hash=huella, creado__gte=hora_atras).count() >= conf.PEDIDOS_POR_IP_HORA():
         return _respuesta(request, {"mensaje": "Recibimos muchos pedidos desde tu conexión. Probá más tarde.", "reenviar_en": 600}, 429)
+    # El plan sale del enlace fijo desde el que entró el cliente (/bienvenida/basico/ o /bienvenida/plus/)
+    plan = plan_valido(p, str(d.get("plan") or "")) or p["plan_inicial"]
     token, h = nuevo_token()
-    enlace = Enlace.objects.create(proposito="acceso", producto=producto, email=email, token_hash=h, ip_hash=huella,
+    enlace = Enlace.objects.create(proposito="acceso", producto=producto, email=email, token_hash=h, ip_hash=huella, plan=plan,
                                    expira=ahora + timedelta(minutes=conf.ENLACE_MINUTOS()))
     try:
         correos.enviar_acceso(email, token, producto)
@@ -209,12 +211,15 @@ def validar_acceso(request, producto, p, _s):
     # Un solo uso, aunque lleguen dos pedidos a la vez
     if Enlace.objects.filter(pk=enlace.pk, usado__isnull=True).update(usado=timezone.now()) != 1:
         return _respuesta(request, {"motivo": "usado", "mensaje": "Este enlace ya se usó."}, 400)
+    # La solicitud se crea con el plan del enlace. Si ya existía, conserva su plan: entrar desde el enlace del otro plan
+    # no la modifica (la página avisa la diferencia y ofrece contactar a GENEOS).
+    plan = plan_valido(p, enlace.plan) or p["plan_inicial"]
     try:
-        s, _creada = Solicitud.objects.get_or_create(producto=producto, email=enlace.email, defaults={"plan": p["plan_inicial"]})
+        s, _creada = Solicitud.objects.get_or_create(producto=producto, email=enlace.email, defaults={"plan": plan})
     except IntegrityError:
         s = Solicitud.objects.get(producto=producto, email=enlace.email)
     _reintentar_avisos()
-    return _iniciar_sesion(request, s, {"ok": True, "estado": _estado(s)})
+    return _iniciar_sesion(request, s, {"ok": True, "estado": _estado(s), "plan": s.plan, "plan_pedido": plan})
 
 
 @endpoint(["POST"], requiere_sesion=False)
@@ -223,11 +228,13 @@ def demo(request, producto, p, _s):
     if not settings.DEBUG:
         return _respuesta(request, {"mensaje": "No disponible."}, 404)
     d = _json(request) or {}
-    s, _c = Solicitud.objects.get_or_create(producto=producto, email="demo@ejemplo.com.ar", defaults={"plan": p["plan_inicial"], "es_demo": True})
+    plan = plan_valido(p, str(d.get("plan") or "")) or p["plan_inicial"]
+    email = "demo@ejemplo.com.ar" if plan == p["plan_inicial"] else f"demo.{plan}@ejemplo.com.ar"  # una demostración por plan
+    s, _c = Solicitud.objects.get_or_create(producto=producto, email=email, defaults={"plan": plan, "es_demo": True})
     if d.get("reiniciar"):
         arch.eliminar_todos(s)
         s.delete()
-        s = Solicitud.objects.create(producto=producto, email="demo@ejemplo.com.ar", plan=p["plan_inicial"], es_demo=True)
+        s = Solicitud.objects.create(producto=producto, email=email, plan=plan, es_demo=True)
     return _iniciar_sesion(request, s, {"ok": True})
 
 
@@ -321,7 +328,7 @@ def enviar(request, producto, p, s):
         if d.get("version") != s.version:
             return _respuesta(request, {"mensaje": "Hay cambios más recientes guardados desde otro dispositivo.",
                                         "version": s.version, "actualizado": _iso(s.actualizada)}, 409)
-        errores = errores_envio(s.datos, p, s.archivos)
+        errores = errores_envio(s.datos, p, s.archivos, s.plan)
         if errores:
             return _respuesta(request, {"mensaje": "Revisá estos datos antes de enviar.", "errores": errores}, 400)
         s.estado, s.enviada = "enviada", timezone.now()
