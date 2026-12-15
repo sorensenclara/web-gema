@@ -46,21 +46,21 @@ html.promo-activa .promo-off { display: none !important; }
   .promo-bar-btn { padding: 5px 14px; font-size: 14px; }
 }
 
-/* ---------- 2. Hero: imagen de fiestas + etiqueta promocional ---------- */
-/* La foto (1920 × 698) está compuesta para el hero: notebook, celular y matafuego a la derecha (la notebook empieza
-   en el 47 % del ancho) y el lado izquierdo libre para el texto. Se muestra siempre entera y sin zoom:
+/* ---------- 2. Hero: imagen de la promo + etiqueta promocional ---------- */
+/* La foto (1902 × 827) está compuesta para el hero: notebook, celular y matafuego a la derecha (la notebook empieza
+   en el 46 % del ancho) y el lado izquierdo libre para el texto. Se muestra siempre entera y sin zoom:
    · Escritorio (≥ 1200 px): el hero toma la misma proporción que la foto, así «cover» no recorta ni amplía.
    · Tablet (901–1199 px) y celular (≤ 900 px): el texto va arriba, sobre el naranja, y la foto completa debajo.
    El degradado naranja es CSS; sobre la notebook se desvanece. No usar transform: scale() en el hero. */
 html.promo-activa .pp-hero {
-  --pp-hero-img: url('../img/gema/gema-hero-fiestas-1920.webp') !important;
-  --pp-hero-img-sm: url('../img/gema/gema-hero-fiestas-900.webp') !important;
+  --pp-hero-img: url('../img/gema/gema-hero-promo.webp') !important;
+  --pp-hero-img-sm: url('../img/gema/gema-hero-promo-900.webp') !important;
   --hero-ola: clamp(40px, 5.2vw, 84px);               /* alto de la ola de abajo (product.css, .pp-wave::after) */
 }
 @media (min-width: 1200px) {
   html.promo-activa .pp-hero {
     container-type: inline-size;
-    aspect-ratio: 1920 / 698;
+    aspect-ratio: 1902 / 827;
     display: grid; align-content: center;
     padding-block: clamp(20px, 2vw, 40px) calc(clamp(20px, 2vw, 40px) + var(--hero-ola) * .6);
     background:
@@ -69,9 +69,9 @@ html.promo-activa .pp-hero {
         rgba(var(--pp-deep-rgb), .55) 43%, rgba(var(--pp-deep-rgb), .16) 52%, rgba(var(--pp-deep-rgb), 0) 62%),
       var(--pp-hero-img) right center / cover no-repeat;
   }
-  /* Columna de texto: termina antes de la notebook (47 % del ancho), alineada con el logo del encabezado */
+  /* Columna de texto: termina antes de la notebook (46 % del ancho), alineada con el logo del encabezado */
   html.promo-activa .pp-hero .pp-hero-solo {
-    grid-template-columns: minmax(0, calc(47cqw - max(20px, (100cqw - 1170px) / 2) - 36px));
+    grid-template-columns: minmax(0, calc(46cqw - max(20px, (100cqw - 1170px) / 2) - 36px));
   }
   html.promo-activa .pp-hero-copy { gap: 16px; }
   html.promo-activa .pp-hero h1 { font-size: min(3rem, 7.4cqi); }
@@ -81,7 +81,7 @@ html.promo-activa .pp-hero {
 /* Tablet y celular: texto arriba y foto completa abajo (sin recortes), con el degradado que une las dos partes */
 @media (max-width: 1199px) {
   html.promo-activa .pp-hero {
-    --foto: calc(100vw * 698 / 1920);                 /* alto de la foto a todo el ancho */
+    --foto: calc(100vw * 827 / 1902);                 /* alto de la foto a todo el ancho */
     padding-bottom: calc(var(--foto) + var(--hero-ola) * .2);
     background:
       linear-gradient(180deg,
